@@ -14,6 +14,14 @@ const codes = new Map([
   [0x31,'Backslash'],[0x33,'Semicolon'],[0x34,'Quote'],[0x36,'Comma'],
   [0x37,'Period'],[0x38,'Slash'],[0x39,'CapsLock'],[0x65,'ContextMenu'],[0x409,'Fn']
 ]);
+codes.set(0x35,'Backquote');
+codes.set(0xe7,'MetaRight');
+for(let i=0;i<12;i++)codes.set(0x3a+i,'F'+(i+1));
+['PrintScreen','ScrollLock','Pause','Insert','Home','PageUp','Delete','End','PageDown',
+ 'ArrowRight','ArrowLeft','ArrowDown','ArrowUp','NumLock','NumpadDivide','NumpadMultiply',
+ 'NumpadSubtract','NumpadAdd','NumpadEnter','Numpad1','Numpad2','Numpad3','Numpad4',
+ 'Numpad5','Numpad6','Numpad7','Numpad8','Numpad9','Numpad0','NumpadDecimal']
+  .forEach((code,i)=>codes.set(0x46+i,code));
 Array.from('ABCDEFGHIJKLMNOPQRSTUVWXYZ',(letter,i)=>codes.set(4+i,'Key'+letter));
 Array.from('1234567890',(digit,i)=>codes.set(30+i,'Digit'+digit));
 ['ControlLeft','ShiftLeft','AltLeft','MetaLeft','ControlRight','ShiftRight','AltRight']

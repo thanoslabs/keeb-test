@@ -46,8 +46,8 @@ export async function createHands(scene,keys){
   scene.add(group);
   const hands=[],byCode=new Map();
   const rows=[
-    ['Escape Digit1 KeyQ KeyA Tab CapsLock ShiftLeft ControlLeft','Digit2 KeyW KeyS KeyZ MetaLeft','Digit3 KeyE KeyD KeyX KeyC AltLeft','Digit4 Digit5 KeyR KeyT KeyF KeyG KeyV KeyB',''],
-    ['Digit0 KeyP Minus Equal Backspace BracketLeft BracketRight Backslash Semicolon Quote Enter ShiftRight ControlRight','Digit9 KeyO KeyL Slash ContextMenu','Digit8 KeyI KeyK Period Fn','Digit6 Digit7 KeyY KeyU KeyH KeyJ KeyN KeyM Comma','Space AltRight']
+    ['Escape Backquote F1 Digit1 KeyQ KeyA Tab CapsLock ShiftLeft ControlLeft','F2 Digit2 KeyW KeyS KeyZ MetaLeft','F3 Digit3 KeyE KeyD KeyX KeyC AltLeft','F4 F5 Digit4 Digit5 KeyR KeyT KeyF KeyG KeyV KeyB',''],
+    ['F11 F12 PrintScreen ScrollLock Pause PageUp PageDown ArrowRight NumpadAdd NumpadEnter NumpadSubtract Digit0 KeyP Minus Equal Backspace BracketLeft BracketRight Backslash Semicolon Quote Enter ShiftRight ControlRight','F10 Home End Numpad9 Numpad6 Numpad3 NumpadMultiply Digit9 KeyO KeyL Slash ContextMenu','F8 F9 ArrowUp ArrowDown Numpad8 Numpad5 Numpad2 NumpadDivide Digit8 KeyI KeyK Period Fn','F6 F7 Insert Delete ArrowLeft NumLock Numpad7 Numpad4 Numpad1 Digit6 Digit7 KeyY KeyU KeyH KeyJ KeyN KeyM Comma','Space AltRight MetaRight Numpad0 NumpadDecimal']
   ];
   for(const [i,side] of [-1,1].entries()){
     const palm=new T.Group();
@@ -75,7 +75,23 @@ export async function createHands(scene,keys){
     });
     hands.push({palm,origin,fingers,pose,shift:new V()});
   }
+  function align(){
+    const home=keys.get('KeyA').getWorldPosition(new V());
+    for(const {palm,origin,fingers,pose,shift} of hands){
+      origin.set(home.x+5.25*.68+palm.scale.x*2.23,home.y-2.33,.99);
+      palm.position.copy(origin);
+      shift.setScalar(0);
+      for(const f of fingers){
+        f.targets.clear();
+        f.offset.setScalar(0);
+        f.home.copy(f.tip).multiply(palm.scale).add(origin);
+      }
+      pose();
+    }
+  }
+  align();
   return {
+    align,
     press(code) {
       if(!group.visible)return;
       const finger=byCode.get(code);
@@ -85,7 +101,7 @@ export async function createHands(scene,keys){
       const surface = keys.get(code).geometry;
       if(!surface.boundingBox)surface.computeBoundingBox();
       target.z += (surface.boundingBox.max.y-.0034)*.68/.01905 + .19;
-      if(code==='Space')target.x=.79;
+      if(code==='Space')target.x+=.79+.625*.68;
       finger.targets.set(code,{target,until:Infinity,start:performance.now()});
     },
     release(code) {
@@ -106,7 +122,10 @@ export async function createHands(scene,keys){
             active++;
           }
         }
-        if(active)move.multiplyScalar(.84/active);
+        if(active){
+          move.divideScalar(active);
+          move.multiplyScalar(Math.max(.84,1-.55/Math.max(.01,move.length())));
+        }
         move.z*=.32;
         if(!active&&shift.lengthSq()<1e-7&&fingers.every(f=>f.offset.lengthSq()<1e-7))continue;
         const blend=1-Math.exp(-(active?36:19)*dt);

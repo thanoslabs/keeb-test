@@ -17,6 +17,13 @@
 
     <section id="settingsPanel" class="settings-panel" aria-label="Keyboard settings" aria-hidden="true" inert>
       <div class="settings-heading"><div><span class="kicker">THE WORKBENCH</span><h1>Make it yours.</h1></div><button id="closeSettings" class="close-button" type="button" aria-label="Close settings">×</button></div>
+      <label class="setting-row">Layout
+        <select id="layout">
+          <option value="ansi">60% · Compact</option>
+          <option value="tkl">80% · Tenkeyless</option>
+          <option value="full">100% · Full size</option>
+        </select>
+      </label>
       <fieldset class="sound-picker"><legend>Switch sound</legend>
         <button class="sound-option selected" data-sound="thocky" type="button"><span class="sound-dot"></span><span><b>Thocky</b><small>Soft, low, rounded</small></span></button>
         <button class="sound-option" data-sound="clacky" type="button"><span class="sound-dot"></span><span><b>Clacky</b><small>Dry, tactile, mid toned</small></span></button>
@@ -38,7 +45,7 @@
       <p id="travelStatus" role="status">Connect a compatible Wooting to measure key travel.</p>
       <label class="setting-row"><span>Analog travel</span><input id="analogToggle" class="switch" type="checkbox" autocomplete="off" disabled></label>
       <label class="setting-row"><span>Travel indicator</span><input id="travelToggle" class="switch" type="checkbox" autocomplete="off"></label>
-      <div class="settings-bottom"><span>60% ANSI · 61 keys</span><button id="clearFeed" type="button">Clear key trail</button></div>
+      <div class="settings-bottom"><span id="layoutStatus" role="status">60% ANSI · 61 keys</span><button id="clearFeed" type="button">Clear key trail</button></div>
       <p class="privacy-note">Settings stay in this browser. Key presses stay in this tab.</p>
     </section>
 

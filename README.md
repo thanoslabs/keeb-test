@@ -1,6 +1,6 @@
 # keeb.test
 
-A little keyboard tester for a little desk. Press a key on the graphite 60% board or type on your own keyboard; hear a recorded switch sound and watch the last few keys trail away.
+A little keyboard tester for a little desk. Press a key on a graphite keyboard or type on your own keyboard; hear a recorded switch sound and watch the last few keys trail away.
 
 **Live app:** [thanoslabs.github.io/keeb-test](https://thanoslabs.github.io/keeb-test/) (once the Pages deploy completes). Project docs live under [`/docs`](https://thanoslabs.github.io/keeb-test/docs/).
 
@@ -21,7 +21,17 @@ The 3D scene uses a local copy of Three.js r187, so it does not depend on a thir
 See [the project roadmap](docs/roadmap.md) for upcoming keyboard presets, custom layouts and hardware integration.
 
 
-## Keyboard model
+## Keyboard models
+
+Choose a layout in Settings. The 60% layout is the default. The browser loads only the selected board and remembers the choice on this device.
+
+| ANSI layout | Keys | Blender | Web model | Render |
+| --- | ---: | --- | --- | --- |
+| 60% compact | 61 | [Source](model/ansi.blend) | [GLB](assets/ansi.glb) | [Preview](model/preview.png) |
+| 80% tenkeyless | 87 | [Source](model/tkl.blend) | [GLB](assets/tkl.glb) | [Preview](model/tkl.png) |
+| 100% full size | 104 | [Source](model/full.blend) | [GLB](assets/full.glb) | [Preview](model/full.png) |
+
+The larger boards use [extended.py](model/extended.py) to add function and navigation clusters and the optional numpad. Append `tkl` or `full` after `-- final` in the rebuild command below. Some function keys and system shortcuts may be intercepted by the OS or browser. All on-screen keys are clickable.
 
 Open [ansi.blend](model/ansi.blend) in Blender 5.3.1. Each cap is named for its event code and carries custom properties `code` and `label`. Legends and homing bars move with the cap. The browser loads [ansi.glb](assets/ansi.glb) with the local Three.js r187 GLTFLoader. The Fn key is clickable even on keyboards that handle it internally.
 
@@ -29,7 +39,7 @@ To regenerate the model, edit [layout.json](model/layout.json) or [build.py](mod
 
 ## Saved preferences
 
-Sound profile, volume, RGB mode and colour, typing hands, analog travel and per-key indicators are remembered in this browser using local storage. Clearing site data resets them. If storage is unavailable, settings still work for the current tab. Key history, travel readings and device identifiers are never saved by the app.
+Layout, sound profile, volume, RGB mode and colour, typing hands, analog travel and per-key indicators are remembered in this browser using local storage. Clearing site data resets them. If storage is unavailable, settings still work for the current tab. Key history, travel readings and device identifiers are never saved by the app.
 
 ## Typing options
 
