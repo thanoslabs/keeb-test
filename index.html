@@ -31,11 +31,19 @@
         <input id="glowColor" type="color" value="#ff7948" aria-label="Fixed glow colour" hidden>
       </div>
       <label class="setting-row"><span>Typing hands</span><input id="handsToggle" class="switch" type="checkbox"></label>
+      <div class="setting-row analog-row">
+        <span>Wooting</span>
+        <button id="connectTravel" type="button" aria-describedby="travelStatus">Connect keyboard</button>
+      </div>
+      <p id="travelStatus" role="status">Connect a compatible Wooting to measure key travel.</p>
+      <label class="setting-row"><span>Analog travel</span><input id="analogToggle" class="switch" type="checkbox" autocomplete="off" disabled></label>
+      <label class="setting-row"><span>Travel indicator</span><input id="travelToggle" class="switch" type="checkbox" autocomplete="off"></label>
       <div class="settings-bottom"><span>60% ANSI · 61 keys</span><button id="clearFeed" type="button">Clear key trail</button></div>
       <p class="privacy-note">Your key presses stay in this tab.</p>
     </section>
 
     <div id="scene" class="scene" aria-label="3D keyboard on a wooden desk"><p id="sceneFallback" class="scene-fallback">The keyboard scene could not start.<br><span>Try reloading in a browser with WebGL enabled.</span></p></div>
+    <div id="travelMeters"></div>
     <div id="keyTrail" class="key-trail" aria-live="polite" aria-label="Recent key presses"></div>
   </main>
   <script type="module">

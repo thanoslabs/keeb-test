@@ -16,7 +16,7 @@ Open `index.html` from a static file server. The scene loads Three.js and the GL
 - A recent key trail that fades left, with the newest press shown largest
 - Session only key history and responsive desktop/mobile framing
 
-The 3D scene uses a local copy of Three.js r187, so it does not depend on a third-party script CDN. Recorded samples are from [kbsim](https://github.com/tplai/kbsim) under the MIT License; see [audio attribution](assets/sounds/LICENSE.md). Standard browser key events do not expose analog travel, so Wooting analog support is not implemented.
+The 3D scene uses a local copy of Three.js r187, so it does not depend on a third-party script CDN. Recorded samples are from [kbsim](https://github.com/tplai/kbsim) under the MIT License; see [audio attribution](assets/sounds/LICENSE.md). Standard keyboard events provide digital input. Compatible Wooting devices can optionally supply analog depth via WebHID.
 
 See [the project roadmap](docs/roadmap.md) for upcoming keyboard presets, custom layouts and hardware integration.
 
@@ -36,3 +36,11 @@ Open the gear menu to enable **Typing hands** (off by default). The stylized han
 [Compare the sound profiles](model/profiles.wav) in order of Thocky, Clacky, Clicky and Creamy. Each second plays four regular keys and a spacebar. The player uses the existing switch recordings with onset trimming, separate press and release levels, EQ, subtle stereo positioning and pitch variation. Larger keys use lower playback rates.
 
 The optional cartoon hands load from `assets/hands.glb` on first use. Run `blender -b --factory-startup -P model/hands.py` to rebuild the smooth hand mesh. The browser mirrors it, adds the cuffs and animates each digit using the exported root and tip positions.
+
+## Experimental Wooting travel
+
+Use Chrome or Edge on HTTPS or localhost. In settings choose **Wooting → Connect keyboard**, select the keyboard, then enable **Analog travel** and press a key. Both switches start off. Previously authorized devices can be detected, but each session requires explicit connection and activation before reading. Input is processed in memory while the page has focus. Disconnect stops reading.
+
+**Travel indicator** starts off. Each pressed key displays its own slim, solid mint bar. The bar disappears on release. Percentages reflect the device's normalized reading, not calibrated millimetres. Partial travel moves each key independently. Sound, RGB and history follow normal actuation events. Clicks and standard keyboards retain digital travel.
+
+The decoder targets Wooting v1 and v2 analog reports using the [AnalogSense protocol reference](https://analogsense.org/JavaScript-SDK/AnalogSense.js). Browser tests used simulated reports. Physical hardware and other Hall effect brands remain unverified.

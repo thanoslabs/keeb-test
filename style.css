@@ -14,3 +14,10 @@
 #glowOptions[hidden]{display:none}
 #glowMode{margin-left:auto;font:inherit;color:inherit;background:#ffffff61;border:1px solid var(--line);border-radius:7px;padding:5px 8px}
 #glowColor{width:32px;height:28px;border:0;padding:0;background:none;cursor:pointer}
+.analog-row{padding-bottom:6px}
+#connectTravel{margin-left:auto;border:1px solid var(--line);border-radius:12px;background:#fff6;color:inherit;padding:6px 10px;font:inherit;cursor:pointer}
+#connectTravel:disabled{opacity:.5;cursor:default}
+#travelStatus{font-size:11px;line-height:1.5;margin:0 0 12px;color:#695544}
+#travelMeters{position:absolute;inset:0;pointer-events:none;z-index:2}
+.key-depth{position:absolute;left:0;top:0;transform:translate(-50%,-50%);width:clamp(3px,.46vw,8px);height:min(1.85vw,3.8vh);border-radius:99px;background:#15221ff2;box-shadow:0 0 0 1px #fff6;overflow:hidden}
+.key-depth i{position:absolute;inset:0;transform-origin:bottom;background:#62f3c3}

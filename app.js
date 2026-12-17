@@ -5,6 +5,8 @@ import { GLTFLoader } from './vendor/three/addons/loaders/GLTFLoader.js';
 
 import {createPlayer} from './assets/switches.js';
 import {createHands} from './assets/hands.js';
+import {initTravel} from './assets/travel.js';
+const travel=initTravel();
 let hands, handsLoading, player;
 const voices=new Map();
 let activeProfile='thocky', volume=.65, rgb=true;
@@ -147,7 +149,9 @@ function press(code){
   const key=meshesByCode.get(code);
   if(!key||held.has(code))return;
   held.add(code);
-  key.position.y=key.userData.rest-.0028;
+  // Give the matching HID packet one frame to arrive before digital fallback.
+  key.userData.downAt=performance.now();
+  if(!travel.connected||pointerCode===code)key.position.y=key.userData.rest-.0028;
   illuminate(key);
   hands?.press(code);
   showKey(key.userData);
@@ -185,17 +189,61 @@ document.querySelectorAll('.sound-option').forEach(button=>button.addEventListen
     player.play(profile,true,'',0,.095);
   })}));
 document.querySelector('#volume').addEventListener('input',e=>{volume=Number(e.target.value)/100;player?.volume(volume);document.querySelector('#volumeValue').value=`${e.target.value}%`});document.querySelector('#clearFeed').addEventListener('click',()=>{keyHistory=[];trail.replaceChildren()});
+// Project onto the right edge of each moving cap, leaving the legend clear.
+const meterLayer=document.querySelector('#travelMeters');
+const meters=new Map();
+const anchor=new THREE.Vector3();
+function drawDepths(){
+  const readings=travel.indicators;
+  for(const [code,bar] of meters){
+    if(!readings?.has(code)){
+      bar.remove();
+      meters.delete(code);
+    }
+  }
+  if(!readings?.size)return;
+  for(const [code,depth] of readings){
+    const key=meshesByCode.get(code);
+    if(!key)continue;
+    let bar=meters.get(code);
+    if(!bar){
+      bar=document.createElement('div');
+      bar.className='key-depth';
+      bar.setAttribute('role','meter');
+      bar.setAttribute('aria-label',code+' travel');
+      bar.setAttribute('aria-valuemin','0');
+      bar.setAttribute('aria-valuemax','100');
+      bar.append(document.createElement('i'));
+      meterLayer.append(bar);
+      meters.set(code,bar);
+    }
+    if(!key.geometry.boundingBox)key.geometry.computeBoundingBox();
+    const max=key.geometry.boundingBox.max;
+    anchor.set(max.x-.0045,max.y,0).applyMatrix4(key.matrixWorld).project(camera);
+    bar.style.left=(anchor.x+1)*50+'%';
+    bar.style.top=(1-anchor.y)*50+'%';
+    bar.firstChild.style.transform='scaleY('+depth+')';
+    bar.setAttribute('aria-valuenow',Math.round(depth*100));
+  }
+}
 const timer=new THREE.Timer();
 function frame(){
   requestAnimationFrame(frame);
   timer.update();
-  const dt=Math.min(timer.getDelta(),.05);  hands?.update(dt);
+  const dt=Math.min(timer.getDelta(),.05);
+  hands?.update(dt);
+
   for(const key of hitTargets){
     const down=held.has(key.userData.code);
     if(!down)key.material.emissiveIntensity*=Math.exp(-13*dt);
-    const target=key.userData.rest-(down ? .0028 : 0);
-    key.position.y=THREE.MathUtils.damp(key.position.y,target,19,dt);
+    // Analog snapshots drive motion even before the OS actuation event.
+    const measured=pointerCode===key.userData.code ? undefined : travel.depth(key.userData.code);
+    const waiting=down && travel.connected && performance.now()-key.userData.downAt<18 && !pointerCode;
+    const digital=down && !waiting ? .0028 : 0;
+    const target=key.userData.rest-(measured===undefined ? digital : measured*.0033);
+    key.position.y=THREE.MathUtils.damp(key.position.y,target,measured===undefined?19:95,dt);
   }
   renderer.render(scene,camera);
+  drawDepths();
 }
 frame();

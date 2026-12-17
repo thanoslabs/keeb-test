@@ -25,7 +25,7 @@ date: 2026-12-17
 
 - Introduce a documented JSON format and editor for custom layouts.
 - Generate keyboard geometry for user authored layouts when a prepared model is not available.
-- Explore analog input via browser supported Gamepad/HID APIs and validate Wooting support with real hardware and browser permissions.
+- Validate experimental Wooting WebHID travel on physical v1 and v2 keyboards, including rapid trigger and simultaneous partial presses.
 - Keep the default behavior ephemeral. Consider optional local session export only if users ask for it.
 
 ## Technical direction
