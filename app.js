@@ -52,15 +52,38 @@ const board=new THREE.Group();board.rotation.x=-.028;board.rotation.z=.20;scene.
 const caseMaterial=new THREE.MeshPhysicalMaterial({color:'#111315',metalness:.42,roughness:.4,clearcoat:.16,clearcoatRoughness:.42});
 function roundedRect(width,height,radius){const x=-width/2,y=-height/2,r=Math.min(radius,width/2,height/2);const shape=new THREE.Shape();shape.moveTo(x+r,y);shape.lineTo(x+width-r,y);shape.quadraticCurveTo(x+width,y,x+width,y+r);shape.lineTo(x+width,y+height-r);shape.quadraticCurveTo(x+width,y+height,x+width-r,y+height);shape.lineTo(x+r,y+height);shape.quadraticCurveTo(x,y+height,x,y+height-r);shape.lineTo(x,y+r);shape.quadraticCurveTo(x,y,x+r,y);return shape;}
 function roundedPrism(width,height,depth,radius,bevelSize,bevelThickness){const innerWidth=width-bevelSize*2,innerHeight=height-bevelSize*2,innerRadius=Math.max(.01,radius-bevelSize);const bodyDepth=depth-bevelThickness*2;const geometry=new THREE.ExtrudeGeometry(roundedRect(innerWidth,innerHeight,innerRadius),{depth:bodyDepth,bevelEnabled:true,bevelSegments:3,steps:1,bevelSize,bevelThickness,curveSegments:8});geometry.translate(0,0,-bodyDepth/2);return geometry;}
+function roundedRectPoints(width,height,radius,segments=6){
+ const r=Math.min(radius,width/2,height/2),corners=[{x:width/2-r,y:height/2-r,start:0},{x:-width/2+r,y:height/2-r,start:90},{x:-width/2+r,y:-height/2+r,start:180},{x:width/2-r,y:-height/2+r,start:270}],points=[];
+ for(const corner of corners)for(let i=0;i<=segments;i++){const angle=THREE.MathUtils.degToRad(corner.start+i*90/segments);points.push([corner.x+Math.cos(angle)*r,corner.y+Math.sin(angle)*r]);}
+ return points;
+}
+function sculptedKeycapGeometry(width,depth,height){
+ const corner=Math.min(.075,width*.18,depth*.18),outline=roundedRectPoints(width,depth,corner),vertices=[],indices=[],uvs=[];
+ const addRing=(points,z)=>{const start=vertices.length/3;for(const [x,y] of points){vertices.push(x,y,z);uvs.push(x/width+.5,y/depth+.5);}return start;};
+ const connect=(outer,inner,up=true)=>{for(let i=0;i<outline.length;i++){const next=(i+1)%outline.length,a=outer+i,b=outer+next,c=inner+next,d=inner+i;if(up)indices.push(a,b,d,b,c,d);else indices.push(a,d,b,b,d,c);}};
+ const base=addRing(outline,-height/2);
+ const lowerBevel=addRing(roundedRectPoints(width-.016,depth-.016,corner*.94),-height/2+.018);connect(base,lowerBevel,true);
+ const shoulder=addRing(roundedRectPoints(width-.04,depth-.04,corner*.82),height/2-.045);connect(lowerBevel,shoulder,true);
+ const rim=addRing(roundedRectPoints(width-.075,depth-.075,corner*.66),height/2);connect(shoulder,rim,true);
+ const topRings=[rim];
+ for(const [scale,sink] of [[.76,.003],[.5,.007],[.24,.011]])topRings.push(addRing(outline.map(([x,y])=>[x*scale,y*scale]),height/2-sink));
+ for(let i=0;i<topRings.length-1;i++)connect(topRings[i],topRings[i+1],true);
+ const center=vertices.length/3;vertices.push(0,0,height/2-.012);uvs.push(.5,.5);
+ for(let i=0;i<outline.length;i++){const next=(i+1)%outline.length;indices.push(topRings.at(-1)+i,topRings.at(-1)+next,center);}
+ const bottomCenter=vertices.length/3;vertices.push(0,0,-height/2);uvs.push(.5,.5);
+ for(let i=0;i<outline.length;i++){const next=(i+1)%outline.length;indices.push(bottomCenter,base+next,base+i);}
+ const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));geometry.setAttribute('uv',new THREE.Float32BufferAttribute(uvs,2));geometry.setIndex(indices);geometry.computeVertexNormals();return geometry;
+}
+function dishedLegendGeometry(width,depth){const geometry=new THREE.PlaneGeometry(width,depth,12,12),positions=geometry.attributes.position;for(let i=0;i<positions.count;i++){const x=positions.getX(i)/(width/2),y=positions.getY(i)/(depth/2);positions.setZ(i,-.012*Math.pow(Math.max(0,1-x*x),.7)*Math.pow(Math.max(0,1-y*y),.7));}positions.needsUpdate=true;geometry.computeVertexNormals();return geometry;}
 const plate=new THREE.Mesh(roundedPrism(11.05,4.15,.42,.24,.055,.045),caseMaterial);plate.position.z=.03;plate.castShadow=true;plate.receiveShadow=true;board.add(plate);
 const insert=new THREE.Mesh(new THREE.BoxGeometry(10.72,3.82,.045),new THREE.MeshStandardMaterial({color:'#1b1e20',metalness:.34,roughness:.4}));insert.position.z=.255;insert.castShadow=true;board.add(insert);
 const underglow=new THREE.Mesh(new THREE.BoxGeometry(10.9,4.02,.06),new THREE.MeshBasicMaterial({color:0x75c5a8,transparent:true,opacity:.0}));underglow.position.z=-.22;board.add(underglow);
-const boardW=10.25,boardH=3.55,unit=.64,gap=.055,keyHeight=.17,zTop=.39,keyDepth=unit-gap;
+const boardW=10.25,boardH=3.55,unit=.64,gap=.055,keyHeight=.19,zTop=.39,keyDepth=unit-gap;
 const keyGeometry=new THREE.BoxGeometry(unit-gap,.22,keyHeight);const wideGeometries=new Map();
 function keyTexture(main,sub){const c=document.createElement('canvas');c.width=256;c.height=256;const g=c.getContext('2d');g.clearRect(0,0,256,256);g.textAlign='center';g.textBaseline='middle';if(sub){g.font='500 38px Manrope, sans-serif';g.fillStyle='#aaa9a4';g.fillText(sub,204,48)}g.fillStyle='#d7d5cf';g.font=main==='⇧'||main==='↵'?'500 76px Manrope, sans-serif':main.length>1?'500 58px Manrope, sans-serif':'500 96px Manrope, sans-serif';g.fillText(main,128,151);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;}
-const keyMat=new THREE.MeshPhysicalMaterial({color:'#191b1d',metalness:.01,roughness:.38,clearcoat:.08,clearcoatRoughness:.5});let y=1.35;
+const keyMat=new THREE.MeshPhysicalMaterial({color:'#191b1d',metalness:.01,roughness:.52,clearcoat:.025,clearcoatRoughness:.65});let y=1.35;
 const rowTilt=[.075,.035,0,-.035,-.065],rowStagger=[0,.16,.24,.48,0];
-rows.forEach((row,ri)=>{let total=row.reduce((n,k)=>n+(k.width||1),0),width=total*unit+(row.length-1)*gap;let x=-width/2+rowStagger[ri];for(const item of row){const w=item.width||1;const keyWidth=w*unit-gap;const geo=roundedPrism(keyWidth,keyDepth,keyHeight,.062,.022,.02);const mesh=new THREE.Mesh(geo,keyMat.clone());mesh.position.set(x+keyWidth/2,y,zTop);mesh.rotation.x=rowTilt[ri];mesh.userData={code:item.code,label:item.label};mesh.castShadow=true;mesh.receiveShadow=true;const top=new THREE.Mesh(new THREE.PlaneGeometry(keyWidth-.055,keyDepth-.055),new THREE.MeshBasicMaterial({map:keyTexture(item.label,item.sub),transparent:true,depthWrite:false,toneMapped:false}));top.position.set(0,0,.087);mesh.add(top);board.add(mesh);meshesByCode.set(item.code,mesh);hitTargets.push(mesh);x+=w*unit+gap;}y-=.70;});
+rows.forEach((row,ri)=>{let total=row.reduce((n,k)=>n+(k.width||1),0),width=total*unit+(row.length-1)*gap;let x=-width/2+rowStagger[ri];for(const item of row){const w=item.width||1;const keyWidth=w*unit-gap;const geo=sculptedKeycapGeometry(keyWidth,keyDepth,keyHeight);const mesh=new THREE.Mesh(geo,keyMat.clone());mesh.position.set(x+keyWidth/2,y,zTop);mesh.rotation.x=rowTilt[ri];mesh.userData={code:item.code,label:item.label};mesh.castShadow=true;mesh.receiveShadow=true;const top=new THREE.Mesh(dishedLegendGeometry(keyWidth-.09,keyDepth-.09),new THREE.MeshBasicMaterial({map:keyTexture(item.label,item.sub),transparent:true,depthWrite:false,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));top.position.set(0,0,keyHeight/2+.001);mesh.add(top);board.add(mesh);meshesByCode.set(item.code,mesh);hitTargets.push(mesh);x+=w*unit+gap;}y-=.70;});
 const screwMaterial=new THREE.MeshStandardMaterial({color:'#878981',metalness:.82,roughness:.3});
 const screwGeometry=new THREE.CylinderGeometry(.038,.038,.012,24);
 const slotGeometry=new THREE.BoxGeometry(.038,.006,.003);
