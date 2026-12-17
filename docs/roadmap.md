@@ -7,27 +7,27 @@ date: 2026-12-17
 
 # Project roadmap
 
-## First release — interactive 60% playground
+## First release — the desk scene
 
-- Ship a self contained web app with a detailed, animated ANSI 60% board.
-- Map ordinary keyboard events and pointer clicks to visible key animations.
-- Offer four browser generated switch sound profiles with random timbre variation and a volume control.
-- Keep a configurable recent key history in memory for the open session, with a reset action.
-- Add a simple RGB lighting toggle and responsive desktop/mobile presentation.
+- Show a modeled 60% ANSI keyboard on a warm wooden desk, with the main screen kept quiet.
+- Map physical keyboard events and pointer clicks to visible key movement, recorded switch audio and a fading key trail.
+- Offer four recorded sound families with slight sample variation, volume control and a restrained RGB glow option.
+- Keep recent key presses in memory for the open session only.
 
 ## Next — keyboard and sound packs
 
-- Add recorded sample packs for thocky, clacky, clicky and creamy switches, with licensing and attribution documented.
-- Add more keyboard presets (TKL, 65%, full size) using declarative layout data and reusable 3D assets.
-- Add user-selectable keycap colors, case colors, lighting modes and brightness.
+- Add keyboard presets (65%, TKL, full size) using declarative layout data and reusable 3D assets.
+- Refine sound packs with additional licensed samples and key-specific spacebar, enter and modifier recordings.
+- Add user-selectable keycap colors, case finishes, lighting modes and brightness.
+- Improve scene framing and allow gentle camera orbit while keeping the desk as the visual anchor.
 
 ## Later — custom hardware and layouts
 
-- Introduce a layout editor/import format, such as a documented JSON schema for key sizes, positions and legends.
-- Generate keyboard geometry for user-authored layouts when no preset model exists.
-- Explore analog input via browser-supported Gamepad/HID APIs and validate Wooting support against real hardware and browser permissions.
+- Introduce a documented JSON format and editor for custom layouts.
+- Generate keyboard geometry for user authored layouts when a prepared model is not available.
+- Explore analog input via browser supported Gamepad/HID APIs and validate Wooting support with real hardware and browser permissions.
 - Keep the default behavior ephemeral. Consider optional local session export only if users ask for it.
 
 ## Technical direction
 
-Keep the initial app static and dependency free. Treat keyboard layouts and sound presets as data so later presets can be added without coupling them to input, audio and history logic. Before adding a 3D engine or device-specific integration, compare the quality and compatibility gains against bundle size, permissions and maintenance cost.
+Keep the first release static and host it at the root of GitHub Pages; `/docs` remains reserved for documentation. Use a pinned Three.js module for the desk scene, with local licensed audio files. Treat layout and sound choices as data so new presets can be added without coupling them to input, rendering, audio and history.

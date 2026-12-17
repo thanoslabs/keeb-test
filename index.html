@@ -1,62 +1,37 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="theme-color" content="#090b10" />
-  <meta name="description" content="A tactile, 3D keyboard playground. Try every key, tune the sound, and watch the lights dance." />
-  <title>keeb.test — feel every key</title>
-  <link rel="stylesheet" href="style.css" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#b78c5e">
+  <meta name="description" content="A small, tactile keyboard tester on a sunlit wooden desk.">
+  <title>keeb.test — a place to press</title>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div class="app-shell">
-    <header class="topbar">
-      <a class="brand" href="#" aria-label="keeb.test home"><span class="brand-mark">k<span>.</span></span><span>keeb<span class="muted">.test</span></span></a>
-      <div class="top-meta"><span class="live-dot"></span> LOCAL SESSION <span class="divider">/</span> <span id="sessionTime">00:00</span></div>
-      <button id="resetBtn" class="text-button" type="button" title="Clear this session">↺ <span>Reset session</span></button>
-    </header>
+  <main class="room" aria-label="Interactive keyboard tester">
+    <div class="grain" aria-hidden="true"></div>
+    <button id="settingsButton" class="settings-button" type="button" aria-label="Open settings" aria-expanded="false" aria-controls="settingsPanel">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.4a3.6 3.6 0 1 0 0 7.2 3.6 3.6 0 0 0 0-7.2Z"/><path d="m19.4 13.5 1.1.9-1.2 2.1-1.4-.5a7.5 7.5 0 0 1-1.4.8l-.2 1.5h-2.5l-.3-1.5a7.5 7.5 0 0 1-1.5-.6l-1.3.7-1.5-1.8 1-1.2a7.6 7.6 0 0 1-.2-1.6l-1.3-.8.8-2.3 1.5.1a7.7 7.7 0 0 1 1.2-1.1l-.1-1.5 2.4-.7.7 1.3a7.5 7.5 0 0 1 1.6.2l1-1.1 2 1.4-.6 1.4c.3.4.5.9.6 1.4l1.4.4-.2 2.5-1.5.2a7.7 7.7 0 0 1-.5 1.2Z"/></svg>
+    </button>
 
-    <main>
-      <section class="intro">
-        <div class="eyebrow"><span>01</span> THE KEYBOARD PLAYGROUND</div>
-        <h1>Feel every <span>key.</span></h1>
-        <p>A little place to test a keyboard, find your sound, and make the lights yours.</p>
-      </section>
+    <section id="settingsPanel" class="settings-panel" aria-label="Keyboard settings" aria-hidden="true" inert>
+      <div class="settings-heading"><div><span class="kicker">THE WORKBENCH</span><h1>Make it yours.</h1></div><button id="closeSettings" class="close-button" type="button" aria-label="Close settings">×</button></div>
+      <fieldset class="sound-picker"><legend>Switch sound</legend>
+        <button class="sound-option selected" data-sound="thocky" type="button"><span class="sound-dot"></span><span><b>Thocky</b><small>Soft, low, rounded</small></span></button>
+        <button class="sound-option" data-sound="clacky" type="button"><span class="sound-dot"></span><span><b>Clacky</b><small>Dry, tactile, mid toned</small></span></button>
+        <button class="sound-option" data-sound="clicky" type="button"><span class="sound-dot"></span><span><b>Clicky</b><small>Bright, distinct click</small></span></button>
+        <button class="sound-option" data-sound="creamy" type="button"><span class="sound-dot"></span><span><b>Creamy</b><small>Rounded, smooth press</small></span></button>
+      </fieldset>
+      <label class="setting-row"><span>Volume</span><input id="volume" type="range" min="0" max="100" value="65"><output id="volumeValue">65%</output></label>
+      <label class="setting-row"><span>RGB glow</span><input id="rgbToggle" class="switch" type="checkbox" checked></label>
+      <div class="settings-bottom"><span>60% ANSI · 61 keys</span><button id="clearFeed" type="button">Clear key trail</button></div>
+      <p class="privacy-note">Your key presses stay in this tab.</p>
+    </section>
 
-      <section class="board-wrap" aria-label="Interactive 60 percent keyboard">
-        <div class="board-caption"><span><i></i> 60% ANSI · 61 KEYS</span><span>CLICK OR TYPE ANY KEY</span></div>
-        <div class="board-stage"><div class="keyboard" id="keyboard" role="group" aria-label="60 percent keyboard"></div></div>
-        <div class="board-foot"><span><b>↵</b> keys respond to your keyboard</span><span class="connection"><i></i> READY TO TEST</span></div>
-      </section>
-
-      <section class="lower-grid">
-        <article class="panel sound-panel">
-          <div class="panel-head"><div><div class="eyebrow"><span>02</span> THE SOUND</div><h2>Pick your feel.</h2></div><span class="tiny-label">SYNTH · LIVE</span></div>
-          <div class="sound-options" role="group" aria-label="Switch sound character">
-            <button class="sound-option selected" data-sound="thocky" type="button"><span class="sound-icon">◖</span><span><b>Thocky</b><small>Deep & soft</small></span><span class="sound-check">●</span></button>
-            <button class="sound-option" data-sound="clacky" type="button"><span class="sound-icon">⌁</span><span><b>Clacky</b><small>Bright & crisp</small></span><span class="sound-check">●</span></button>
-            <button class="sound-option" data-sound="clicky" type="button"><span class="sound-icon">⌖</span><span><b>Clicky</b><small>Sharp & snappy</small></span><span class="sound-check">●</span></button>
-            <button class="sound-option" data-sound="creamy" type="button"><span class="sound-icon">◌</span><span><b>Creamy</b><small>Round & smooth</small></span><span class="sound-check">●</span></button>
-          </div>
-          <div class="volume-line"><span>VOLUME</span><input id="volume" type="range" min="0" max="100" value="58" aria-label="Sound volume"><span id="volumeValue">58%</span></div>
-          <p class="panel-note">Sound is generated in your browser. Each press has a little character of its own.</p>
-        </article>
-
-        <article class="panel history-panel">
-          <div class="panel-head"><div><div class="eyebrow"><span>03</span> YOUR SESSION</div><h2>Key history<span class="history-count" id="historyCount">0</span></h2></div><label class="history-limit">KEEP <select id="historyLimit" aria-label="Number of keypresses to keep"><option>8</option><option selected>12</option><option>20</option><option>40</option></select></label></div>
-          <div id="history" class="history-list" aria-live="polite"><div class="empty-state"><span>⌨</span><p>Your first key is waiting.</p><small>Press any key to get started</small></div></div>
-          <div class="history-footer"><span>THIS SESSION ONLY</span><span id="keyTotal">0 PRESSES</span></div>
-        </article>
-      </section>
-
-      <section class="rgb-strip">
-        <div class="rgb-copy"><span class="rgb-spark">✳</span><div><div class="eyebrow"><span>04</span> THE GLOW</div><b>A little colour?</b><small>Let the board light up as you type.</small></div></div>
-        <label class="toggle"><input id="rgbToggle" type="checkbox" checked><span class="toggle-track"></span><span class="sr-only">Toggle RGB lighting</span></label>
-        <div class="rgb-colors" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-      </section>
-    </main>
-    <footer><span>MADE FOR THE LOVE OF A GOOD KEY PRESS</span><span>NO LOGINS · NO SAVED SESSIONS</span></footer>
-  </div>
-  <script src="app.js"></script>
+    <div id="scene" class="scene" aria-label="3D keyboard on a wooden desk"></div>
+    <div id="keyTrail" class="key-trail" aria-live="polite" aria-label="Recent key presses"></div>
+  </main>
+  <script type="module" src="app.js"></script>
 </body>
 </html>
