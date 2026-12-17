@@ -1,24 +1,11 @@
 # Security Policy
 
-## Supported Versions
+## Supported versions
 
-| Version | Supported          |
-| ------- | ------------------ |
-| 1.x     | :white_check_mark: |
+This project has not published a stable release yet. Security fixes are made against the latest `main` branch. Once releases are published, the latest release will be supported.
 
-## Reporting a Vulnerability
+## Reporting a vulnerability
 
-If you discover a security vulnerability, please report it by:
+Please do not open a public issue for a suspected vulnerability. Contact a repository maintainer privately through GitHub or the thanoslabs organization with a description, steps to reproduce, potential impact and any suggested fix.
 
-1. **Do not** open a public GitHub issue
-2. Email `j6n.work@gmail.com` with:
-   - Description of the vulnerability
-   - Steps to reproduce
-   - Potential impact
-   - Any suggested fixes (if applicable)
-
-We aim to respond within 48 hours and will work with you to coordinate a disclosure and fix.
-
-## Security Updates
-
-Security updates will be released as patch versions and announced without details until the fix is available.
+The app currently runs entirely in the browser and does not send keypress data to a server. Please report any behavior that contradicts this.

@@ -4,13 +4,7 @@ A small browser based 3D keyboard playground for testing keys, trying switch sou
 
 ## Try it
 
-Open `index.html` in a current browser, or serve the folder with a static file server:
-
-```sh
-python3 -m http.server 8000
-```
-
-Then visit `http://localhost:8000`. Sound starts after your first interaction to follow browser autoplay rules. Key history stays in memory for the open session and is cleared by Reset or when you close the page.
+Open `index.html` directly in a current browser. Sound starts after your first interaction to follow browser autoplay rules. Key history stays in memory for the open session and is cleared by Reset or when you close the page.
 
 ## First release
 
