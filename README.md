@@ -13,7 +13,7 @@ Open `index.html` from a static file server. The scene loads Three.js and the GL
 - A modeled 3D charcoal keyboard on a procedural oak desk, with clickable keys and matching physical key input
 - Four recorded switch sound families, with small sample and pitch variation
 - An understated settings panel for sound, volume and RGB glow
-- A recent key trail that fades left, with the newest press shown largest
+- An evenly spaced key trail with a spacebar symbol (␣). Older presses fade at a uniform size and the newest press is emphasized
 - Session only key history and responsive desktop/mobile framing
 
 The 3D scene uses a local copy of Three.js r187, so it does not depend on a third-party script CDN. Recorded samples are from [kbsim](https://github.com/tplai/kbsim) under the MIT License; see [audio attribution](assets/sounds/LICENSE.md). Standard keyboard events provide digital input. Compatible Wooting devices can optionally supply analog depth via WebHID.

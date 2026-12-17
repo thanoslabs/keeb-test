@@ -217,8 +217,29 @@ async function updateHands(){
 }
 handsToggle.addEventListener('change',updateHands);
 if(handsToggle.checked)updateHands();
-const trail=document.querySelector('#keyTrail');let keyHistory=[];
-function showKey(item){const label=item.code==='Space'?'space':item.label.length===1?item.label.toUpperCase():item.label;keyHistory.push(label);keyHistory=keyHistory.slice(-9);trail.replaceChildren(...keyHistory.map((key,i)=>{const span=document.createElement('span');span.className='trail-key';const age=keyHistory.length-1-i;if(age)span.dataset.age=Math.min(age,7);span.textContent=key;span.setAttribute('aria-hidden','true');return span}));}
+const trail=document.querySelector('#keyTrail');
+const trailSymbols={
+  ArrowLeft:'←',ArrowUp:'↑',ArrowDown:'↓',ArrowRight:'→',Tab:'⇥',CapsLock:'⇪',
+  ControlLeft:'⌃',ControlRight:'⌃',MetaRight:'⌘',NumpadEnter:'↵',
+  PageUp:'⇞',PageDown:'⇟',Home:'↖',End:'↘',PrintScreen:'Prt',ScrollLock:'Scr',Pause:'Pau'
+};
+function showKey({code,label}){
+  const cell=document.createElement('span');
+  cell.className='trail-key';
+  if(code==='Space'){
+    cell.setAttribute('role','img');
+    cell.setAttribute('aria-label','Space');
+    cell.classList.add('trail-space');
+  }else{
+    cell.textContent=trailSymbols[code]??(label.length===1?label.toUpperCase():label);
+  }
+  if(trail.childElementCount===9)trail.firstElementChild.remove();
+  trail.append(cell);
+  let age=0;
+  for(let key=cell;key;key=key.previousElementSibling){
+    key.style.opacity=String(Math.pow(.8,age++));
+  }
+}
 function press(code){
   const key=meshesByCode.get(code);
   if(!key||held.has(code))return;
@@ -263,7 +284,7 @@ document.querySelectorAll('.sound-option').forEach(button=>button.addEventListen
     player.play(profile);
     player.play(profile,true,'',0,.095);
   })}));
-document.querySelector('#volume').addEventListener('input',e=>{volume=Number(e.target.value)/100;player?.volume(volume);document.querySelector('#volumeValue').value=`${e.target.value}%`});document.querySelector('#clearFeed').addEventListener('click',()=>{keyHistory=[];trail.replaceChildren()});
+document.querySelector('#volume').addEventListener('input',e=>{volume=Number(e.target.value)/100;player?.volume(volume);document.querySelector('#volumeValue').value=`${e.target.value}%`});document.querySelector('#clearFeed').addEventListener('click',()=>{trail.replaceChildren()});
 // Project onto the right edge of each moving cap, leaving the legend clear.
 const meterLayer=document.querySelector('#travelMeters');
 const meters=new Map();
