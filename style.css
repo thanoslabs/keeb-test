@@ -39,3 +39,13 @@
 #travelMeters{position:absolute;inset:0;pointer-events:none;z-index:2}
 .key-depth{position:absolute;left:0;top:0;transform:translate(-50%,-50%);width:clamp(3px,.46vw,8px);height:min(1.85vw,3.8vh);border-radius:99px;background:#15221ff2;box-shadow:0 0 0 1px #fff6;overflow:hidden}
 .key-depth i{position:absolute;inset:0;transform-origin:bottom;background:#62f3c3}
+#mobileType:not([hidden]){
+  position:absolute;z-index:6;left:17px;top:16px;display:flex;align-items:center;gap:8px;
+  height:42px;padding:0 14px;border:1px solid #332a2050;border-radius:24px;
+  background:#f3e8d7ce;color:#2b261f;font:600 13px system-ui;touch-action:manipulation
+}
+#mobileType svg{width:21px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
+#mobileInput{position:absolute;top:16px;left:24px;opacity:0;pointer-events:none;width:20px;height:24px;font-size:16px}
+.mobile-compact .key-trail{bottom:1%;height:17%;font-size:min(4vw,7vh,19px)}
+.mobile-compact #settingsButton,.mobile-compact #mobileType:not([hidden]){top:5px;height:36px}
+.mobile-compact #settingsButton{width:36px}

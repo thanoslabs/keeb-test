@@ -5,6 +5,7 @@ import { GLTFLoader } from './vendor/three/addons/loaders/GLTFLoader.js';
 
 import {createPlayer} from './assets/switches.js';
 import {createHands} from './assets/hands.js';
+import {initMobile} from './assets/mobile.js';
 import {initTravel} from './assets/travel.js';
 import {preferences,remember} from './assets/preferences.js';
 
@@ -264,7 +265,13 @@ function release(code){
   if(voice&&volume>0)player.play(voice.profile,true,code,voice.pan);
   voices.delete(code);
 }
-document.addEventListener('keydown',e=>{if((panel.contains(e.target)&&panel.classList.contains("open"))||e.repeat||((e.metaKey||e.ctrlKey||e.altKey)&&!(/^(Meta|Control|Alt)/.test(e.code))))return;if(meshesByCode.has(e.code)){e.preventDefault();press(e.code)}});
+const mobileInput=initMobile({press,release,held,meshesByCode,activateAudio});
+document.addEventListener('keydown',e=>{
+  // Virtual keyboards may send both key events and editable text. Use the
+  // committed edit for text, including IME input, and keep shortcuts native.
+  if(e.target===mobileInput && (e.isComposing||e.keyCode===229||e.key.length===1||
+      ['Enter','Backspace','Delete','Escape','Tab'].includes(e.key)))return;
+  if((panel.contains(e.target)&&panel.classList.contains("open"))||e.repeat||((e.metaKey||e.ctrlKey||e.altKey)&&!(/^(Meta|Control|Alt)/.test(e.code))))return;if(meshesByCode.has(e.code)){e.preventDefault();press(e.code)}});
 document.addEventListener('keyup',e=>release(e.code));window.addEventListener('blur',()=>[...held].forEach(release));
 let pointerCode=null;
 renderer.domElement.addEventListener('lostpointercapture',()=>{

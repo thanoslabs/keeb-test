@@ -58,3 +58,9 @@ Use Chrome or Edge on HTTPS or localhost. In settings choose **Wooting → Conne
 **Travel indicator** starts off. Each pressed key displays its own slim, solid mint bar. The bar disappears on release. Percentages reflect the device's normalized reading, not calibrated millimetres. Partial travel moves each key independently. Sound, RGB and history follow normal actuation events. Clicks and standard keyboards retain digital travel.
 
 The decoder targets Wooting v1 and v2 analog reports using the [AnalogSense protocol reference](https://analogsense.org/JavaScript-SDK/AnalogSense.js). Browser tests used simulated reports. Physical hardware and other Hall effect brands remain unverified.
+
+## Mobile typing
+
+On touch devices the tester requests the native keyboard on load. If the browser requires a gesture, tap **Type** or the desk. **Done** dismisses the keyboard. The scene and trail follow the visible viewport as the keyboard opens and closes.
+
+Mobile input maps committed letters, digits and punctuation to the displayed ANSI keys. The app clears the typing field after each edit. Native keyboards may combine characters or omit modifier events, so these animations represent text input rather than measured switch travel.
