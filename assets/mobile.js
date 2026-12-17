@@ -37,23 +37,49 @@ export function initMobile({press,release,held,meshesByCode,activateAudio}){
     },90));
   }
 
-  // Leave one character for keyboards that suppress deletion on empty fields.
+  // Track the editable buffer while an IME revises its composing word.
+  // A leading space allows backspace even immediately after a reset.
+  let previous=' ';
+  let composing=false;
+  let finish;
   function reset(){
-    input.value=' ';
+    clearTimeout(finish);
+    composing=false;
+    previous=input.value=' ';
     input.setSelectionRange(1,1);
   }
-  input.addEventListener('input',event=>{
-    if(event.isComposing)return;
-    const type=event.inputType||'';
-    if(type.startsWith('delete'))tap(type.endsWith('Forward')?'Delete':'Backspace');
-    else if(type==='insertLineBreak'||type==='insertParagraph')tap('Enter');
-    else if(type!=='insertFromPaste'&&type!=='insertFromDrop'){
-      const text=event.data??input.value.slice(1);
-      for(const char of text.slice(-32))tap(keyFor(char,meshesByCode));
+  function changed(){
+    const next=input.value;
+    let start=0;
+    while(start<previous.length&&previous[start]===next[start])start++;
+    let end=next.length,oldEnd=previous.length;
+    while(end>start&&oldEnd>start&&next[end-1]===previous[oldEnd-1]){
+      end--;
+      oldEnd--;
     }
-    reset();
+    previous=next;
+    if(end===start&&oldEnd>start)tap('Backspace');
+    for(const char of next.slice(start,end).slice(-32))tap(keyFor(char,meshesByCode));
+  }
+  input.addEventListener('compositionstart',()=>{
+    clearTimeout(finish);
+    composing=true;
+  });
+  input.addEventListener('compositionend',()=>{
+    composing=false;
+    // Some engines deliver the final input after compositionend.
+    changed();
+    finish=setTimeout(reset,0);
+  });
+  input.addEventListener('input',event=>{
+    const type=event.inputType||'';
+    if(type==='insertFromPaste'||type==='insertFromDrop'){reset();return;}
+    if(type==='deleteContentForward')tap('Delete');
+    else changed();
+    if(!composing&&!event.isComposing)reset();
   });
   input.addEventListener('paste',e=>e.preventDefault());
+  input.addEventListener('blur',reset);
 
   const focused=()=>document.activeElement===input;
   let restingHeight=window.innerHeight;
@@ -66,13 +92,14 @@ export function initMobile({press,release,held,meshesByCode,activateAudio}){
     room.style.height=height+'px';
     room.style.top=(viewport?.offsetTop??0)+'px';
     room.classList.toggle('mobile-compact',height<370);
-    button.querySelector('span').textContent=keyboardVisible?'Done':'Type';
+    button.querySelector('span').textContent=keyboardVisible?'Done':'Tap to type';
     button.setAttribute('aria-label',keyboardVisible?'Hide keyboard':'Show keyboard');
   }
   function open(){
     if(focused())input.blur();
     reset();
     input.focus({preventScroll:true});
+    if(navigator.userActivation?.hasBeenActive)navigator.virtualKeyboard?.show?.();
     fit();
   }
   input.addEventListener('focus',fit);
@@ -88,7 +115,7 @@ export function initMobile({press,release,held,meshesByCode,activateAudio}){
   scene.addEventListener('pointerdown',e=>{
     if(e.pointerType!=='touch')return;
     e.preventDefault();
-    if(!focused()||!keyboardVisible)open();
+    if(!focused())open();
   },true);
   // Some touch browsers grant activation on release rather than pointerdown.
   scene.addEventListener('pointerup',e=>{
