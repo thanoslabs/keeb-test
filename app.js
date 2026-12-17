@@ -70,26 +70,63 @@ function woodTexture(){
 }
 const desk=new THREE.Mesh(new THREE.PlaneGeometry(200,200),new THREE.MeshStandardMaterial({map:woodTexture(),color:'#b69b80',roughness:.64}));desk.position.z=-.26;desk.receiveShadow=true;scene.add(desk);
 // glTF is Y-up in metres. The desk is Z-up with a .68 unit key pitch.
-const { scene: board } = await new GLTFLoader().loadAsync(
-  new URL('./assets/ansi.glb', import.meta.url).href
-);
-board.scale.setScalar(.68 / .01905);
-board.rotation.set(Math.PI / 2, 0, 0, 'ZXY');
-board.position.z = desk.position.z;
-board.traverse(obj => {
-  if (!obj.isMesh) return;
-  const { code } = obj.userData;
-  obj.castShadow = !obj.name.startsWith('Print_');
-  obj.receiveShadow = true;
-  if (!code) return;
-  if (meshesByCode.has(code)) throw Error('Duplicate key ' + code);
-  obj.material = obj.material.clone();
-  obj.userData.rest = obj.position.y;
-  meshesByCode.set(code, obj);
-  hitTargets.push(obj);
-});
-if (hitTargets.length !== 61) throw Error('Incomplete ANSI keyboard');
-scene.add(board);
+const layouts={
+  ansi:{units:15,count:61,size:60},
+  tkl:{units:18.25,count:87,size:80},
+  full:{units:22.5,count:104,size:100}
+};
+const picker=document.querySelector('#layout');
+const status=document.querySelector('#layoutStatus');
+let board, current;
+async function loadBoard(name){
+  picker.disabled=true;
+  status.textContent='Loading keyboard…';
+  try{
+    const config=layouts[name];
+    const url=new URL('./assets/'+name+'.glb',import.meta.url);
+    const {scene:next}=await new GLTFLoader().loadAsync(url.href);
+    next.scale.setScalar(.68/.01905);
+    next.rotation.x=Math.PI/2;
+    next.position.z=desk.position.z;
+    const keys=new Map();
+    next.traverse(obj=>{
+      if(!obj.isMesh)return;
+      const {code}=obj.userData;
+      obj.castShadow=!obj.name.startsWith('Print_');
+      obj.receiveShadow=true;
+      if(!code)return;
+      if(keys.has(code))throw Error('Duplicate key '+code);
+      obj.material=obj.material.clone();
+      obj.userData.rest=obj.position.y;
+      keys.set(code,obj);
+    });
+    if(keys.size!==config.count)throw Error('Incomplete ANSI keyboard');
+    if(board){
+      [...held].forEach(release);
+      pointerCode=null;
+      scene.remove(board);
+      board.traverse(obj=>{
+        if(obj.isMesh){obj.geometry.dispose();obj.material.dispose();}
+      });
+      for(const bar of meters.values())bar.remove();
+      meters.clear();
+    }
+    board=next;
+    scene.add(board);
+    board.updateMatrixWorld(true);
+    meshesByCode.clear();
+    for(const [code,key] of keys)meshesByCode.set(code,key);
+    hitTargets.splice(0,hitTargets.length,...keys.values());
+    current=name;
+    picker.value=name;
+    status.textContent=config.size+'% ANSI · '+config.count+' keys';
+    contact.scale.set(config.units/15,name==='ansi'?1:1.28,1);
+    hands?.align();
+    resize();
+  }finally{
+    picker.disabled=false;
+  }
+}
 // Soft occlusion under the chassis supplements the direct light shadow.
 const mask = document.createElement('canvas');
 mask.width = 1024;
@@ -102,7 +139,23 @@ const contact = new THREE.Mesh(new THREE.PlaneGeometry(11.9, 5.35),
     transparent:true, opacity:.76, depthWrite:false }));
 contact.position.set(.045,-.055,desk.position.z+.001);
 scene.add(contact);
+try{await loadBoard(preferences.layout);}
+catch(error){
+  if(preferences.layout==='ansi')throw error;
+  await loadBoard('ansi');
+  status.textContent='Saved layout unavailable · using 60%';
+}
 document.querySelector('#sceneFallback')?.remove();
+picker.addEventListener('change',async()=>{
+  try{
+    await loadBoard(picker.value);
+    remember('layout',current);
+  }catch(error){
+    picker.value=current;
+    status.textContent='Could not load layout. Please retry.';
+    console.error(error);
+  }
+});
 
 const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();
 function resize(){
@@ -110,7 +163,7 @@ function resize(){
   renderer.setSize(w,h,false);
   camera.aspect=aspect;
   camera.fov=aspect<.75 ? 30 : 14;
-  const width=Math.max(12.95, 6.2*aspect);
+  const width=Math.max(12.95*layouts[current].units/15, (current==="ansi"?6.2:7.8)*aspect);
   const distance=width/(2*Math.tan(THREE.MathUtils.degToRad(camera.fov/2))*aspect);
   camera.position.set(0,-distance*.68,distance*.7332);
   camera.lookAt(0,0,0);

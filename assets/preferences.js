@@ -1,12 +1,13 @@
 // Store only explicit preferences. Never serialize the scene, device or input log.
 const key='keeb-test.preferences.v1';
 const defaults={
-  sound:'thocky',volume:65,rgbToggle:true,glowMode:'random',glowColor:'#ff7948',
+  layout:'ansi',sound:'thocky',volume:65,rgbToggle:true,glowMode:'random',glowColor:'#ff7948',
   handsToggle:false,analogToggle:false,travelToggle:false
 };
 
 function valid(name,value){
   switch(name){
+    case 'layout': return ['ansi','tkl','full'].includes(value);
     case 'sound': return ['thocky','creamy','clacky','clicky'].includes(value);
     case 'volume': return Number.isInteger(value)&&value>=0&&value<=100;
     case 'glowMode': return value==='random'||value==='fixed';
