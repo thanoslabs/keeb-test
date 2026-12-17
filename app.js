@@ -1,4 +1,4 @@
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js';
+import * as THREE from './vendor/three/three.module.js';
 
 const rows = [
   [{label:'esc',code:'Escape',width:1.25},...'1234567890'.split('').map((x,i)=>({label:x,code:`Digit${x}`,sub:'!@#$%^&*('[i]})),{label:'−',code:'Minus',sub:'_'},{label:'=',code:'Equal',sub:'+'},{label:'⌫',code:'Backspace',width:1.65}],
@@ -14,7 +14,7 @@ let audioContext, masterGain;
 const sceneRoot=document.querySelector('#scene');
 const scene=new THREE.Scene(); scene.background=new THREE.Color('#c7a277');
 const camera=new THREE.PerspectiveCamera(37,1,.1,100);camera.position.set(0,-8.9,11);camera.lookAt(0,0,0);
-const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.domElement.setAttribute('aria-hidden','true');sceneRoot.append(renderer.domElement);
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.domElement.setAttribute('aria-hidden','true');sceneRoot.append(renderer.domElement);document.querySelector('#sceneFallback')?.remove();
 scene.add(new THREE.HemisphereLight('#fff0d8','#58402d',2.05));
 const keyLight=new THREE.DirectionalLight('#fff1d5',3.2);keyLight.position.set(-3.8,-3.5,9);keyLight.castShadow=true;keyLight.shadow.mapSize.set(2048,2048);keyLight.shadow.camera.left=-8;keyLight.shadow.camera.right=8;keyLight.shadow.camera.top=8;keyLight.shadow.camera.bottom=-8;keyLight.shadow.bias=-.0003;scene.add(keyLight);
 const fill=new THREE.DirectionalLight('#d2deff',.75);fill.position.set(5,2,6);scene.add(fill);
