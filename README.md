@@ -2,7 +2,9 @@
 
 A small browser based 3D keyboard playground for testing keys, trying switch sounds and seeing a session's recent presses. The first release focuses on the classic 60% ANSI staggered layout.
 
-## Try it
+**Live app:** [thanoslabs.github.io/keeb-test](https://thanoslabs.github.io/keeb-test/) (after the Pages workflow is enabled and its first deployment completes). Project docs will be served under [`/docs`](https://thanoslabs.github.io/keeb-test/docs/).
+
+## Try it locally
 
 Open `index.html` directly in a current browser. Sound starts after your first interaction to follow browser autoplay rules. Key history stays in memory for the open session and is cleared by Reset or when you close the page.
 
