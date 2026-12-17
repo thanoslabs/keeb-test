@@ -1,61 +1,38 @@
-# CLAUDE.md
+# Project guidance
 
 ## Purpose
 
-GitHub template repository for bootstrapping `thanoslabs` projects. Provides Renovate-managed dependency updates, branch protection, CODEOWNERS, license, and standard `.gitignore` as a starting point — not a runnable application.
+`keeb.test` is a browser based keyboard tester and sound playground. The current version focuses on a 61 key ANSI 60% layout, pointer and physical keyboard input, procedural switch sounds, session only key history and RGB style flashes.
 
-## Tech stack
+## Stack
 
-- **Renovate** for dependency updates (managers: `docker-compose`, `github-actions`, `gomod`)
-- **GitHub Actions** for the Renovate, release, and docs workflows
-- **[nebula-md](https://github.com/thanoslabs/nebula-md)** for building `docs/` into a static markdown site
-- **MIT License**
+- Plain HTML, CSS and JavaScript. The app is static and has no build step, package manager or runtime dependencies.
+- Web Audio API synthesizes the current sounds; do not describe them as recorded switch samples.
+- `docs/` contains Obsidian flavored markdown built by the existing nebula-md GitHub Pages workflow.
 
-## Structure
+## Project structure
 
-```
-.
-├── .agents/                  # Agent instructions and skills
-├── .github/
-│   ├── CODEOWNERS            # @thanoslabs/reviewers
-│   ├── renovate-config.js    # Renovate platform config
-│   └── workflows/
-│       ├── docs.yaml         # nebula-md docs build + GitHub Pages deploy
-│       ├── release.yaml      # Label-driven SemVer release workflow
-│       └── renovate.yaml     # Renovate workflow
-├── docs/                     # Project documentation (markdown source for the docs site)
-├── .tool-versions            # Pinned language/tool versions (asdf/mise)
-├── AGENTS.md                 # Operational expectations for humans and AI agents
-├── CONTRIBUTING.md
-├── LICENSE
-├── README.md
-├── SECURITY.md
-└── renovate.json             # Renovate settings
-```
+- `index.html`: app structure and accessible controls
+- `style.css`: responsive visuals and CSS 3D keyboard presentation
+- `app.js`: layout data, input handling, audio, history and lighting behavior
+- `docs/`: project documentation and roadmap
 
-## Conventions
+## Product constraints
 
-- `.tool-versions` is the single source of truth for language and tool versions. Before building, testing, or running any tooling, check it and use the pinned versions (install via `asdf install` or `mise install`). When adding a new language or tool to the project, pin its version there first — never assume a globally installed version.
-- Versioning: project artifacts (releases, tags, packages, images) follow [SemVer](https://semver.org/) as bare `X.Y.Z` — no `v` prefix (`1.4.2`, not `v1.4.2`). Bump MAJOR for breaking changes, MINOR for backwards-compatible features, PATCH for fixes.
-- See `AGENTS.md` for full agent workflow, code style, testing, and git/PR guidance.
-- Branch protection: never push directly to `main`; all changes via PR with review.
-- When adapting this template for a new project, update `renovate.json` managers/schedules and enable the repo in the Renovate GitHub App.
-- Project-specific `CLAUDE.md` / `AGENTS.md` content should be filled in once the actual stack is added (`src/`, `tests/`, build commands, etc. are placeholders in `AGENTS.md`, not present here).
+- Keep keypress history in memory only. Do not add analytics or transmit key input.
+- Browser keyboard events provide logical key values, not analog travel. Treat Wooting or other analog support as unimplemented until verified with real hardware and browser APIs.
+- Keep layout and sound definitions data driven as additional presets are introduced.
+- Preserve keyboard accessibility, labels for controls and a usable mobile layout.
+- Keep the app dependency free unless a specific feature clearly benefits from a dependency.
 
-## Releases
+## Development
 
-- All released artifacts (images, binaries, packages) are versioned with [SemVer](https://semver.org/) as bare `X.Y.Z` tags — no `v` prefix.
-- **Automatic bumps**: when a PR merges to `main`, the next version is derived from the PR label:
-  - `major` — breaking changes
-  - `minor` — backwards-compatible features
-  - `patch` — fixes
-  - No label — defaults to a `patch` bump
-- **Manual releases**: a specific version may be cut manually by supplying an explicit `X.Y.Z` version tag when needed (e.g. via a manual workflow dispatch). This bypasses the label-based bump.
-- Release automation lives in `.github/workflows/release.yaml`: it computes the next version, tags, and creates the GitHub release. Building and publishing artifacts (images, binaries) is project-specific and left as a TODO stub in the workflow.
+Open `index.html` directly in a current browser. A static file server can also be used. Sound begins after a user gesture because of browser autoplay restrictions.
 
-## Docs
+There is no app build step or automated test suite yet. If one is added, pin any required tool versions in `.tool-versions` first and document the command here and in the README.
 
-- Project documentation lives in `docs/` as markdown and is the source for the project's docs site. Do not introduce another static site generator (MkDocs, Docusaurus, etc.) — docs are built with [nebula-md](https://github.com/thanoslabs/nebula-md).
-- `.github/workflows/docs.yaml` calls nebula-md's reusable workflow (`thanoslabs/nebula-md/.github/workflows/deploy.yml`) on pushes to `main` that touch `docs/`. Generation happens in CI only — do not commit built HTML.
-- Deployment to GitHub Pages runs only when the repository is **public**; private repos skip the job. Public repos must set **Settings → Pages → Source** to **GitHub Actions**.
-- Pages are Obsidian-flavoured markdown: YAML frontmatter (`title`, `tags`, `date`), `[[wikilinks]]` between pages, and callouts. `docs/index.md` is the site's landing page.
+## Workflow
+
+- Use a feature branch and pull request; do not push directly to `main`.
+- Use conventional commit messages, for example `feat(audio): add sample based switch sounds`.
+- Update `docs/roadmap.md` when project priorities materially change.
