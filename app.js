@@ -5,7 +5,7 @@ import { GLTFLoader } from './vendor/three/addons/loaders/GLTFLoader.js';
 
 import {createPlayer} from './assets/switches.js';
 import {createHands} from './assets/hands.js';
-let hands, player;
+let hands, handsLoading, player;
 const voices=new Map();
 let activeProfile='thocky', volume=.65, rgb=true;
 const held=new Set(), meshesByCode=new Map(), hitTargets=[];
@@ -128,8 +128,16 @@ document.querySelector('#rgbToggle').addEventListener('change',e=>{
   rgb=e.target.checked;
   refreshGlow();
 });
-document.querySelector('#handsToggle').addEventListener('change',e=>{
-  hands??=createHands(scene,meshesByCode);
+document.querySelector('#handsToggle').addEventListener('change',async e=>{
+  try{
+    handsLoading??=createHands(scene,meshesByCode);
+    hands=await handsLoading;
+  }catch(error){
+    handsLoading=null;
+    e.target.checked=false;
+    console.error('Could not load hands',error);
+    return;
+  }
   hands.visible=e.target.checked;
   if(e.target.checked)for(const code of held)hands.press(code);
 });

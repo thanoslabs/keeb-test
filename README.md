@@ -34,3 +34,5 @@ Open the gear menu to enable **Typing hands** (off by default). The stylized han
 **RGB glow** supports a random hue per press or a fixed colour from the picker. Switch off RGB to disable the effect.
 
 [Compare the sound profiles](model/profiles.wav) in order of Thocky, Clacky, Clicky and Creamy. Each second plays four regular keys and a spacebar. The player uses the existing switch recordings with onset trimming, separate press and release levels, EQ, subtle stereo positioning and pitch variation. Larger keys use lower playback rates.
+
+The optional cartoon hands load from `assets/hands.glb` on first use. Run `blender -b --factory-startup -P model/hands.py` to rebuild the smooth hand mesh. The browser mirrors it, adds the cuffs and animates each digit using the exported root and tip positions.
