@@ -1,0 +1,78 @@
+name: Deploy GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "app.js"
+      - "index.html"
+      - "style.css"
+      - "docs/**"
+      - ".github/workflows/pages.yaml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    steps:
+      - name: Check out keeb.test
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Check out nebula-md at a pinned revision
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          repository: thanoslabs/nebula-md
+          ref: 671550be764f7bedcbb0975d06bd6b85ce37183b
+          path: nebula
+          sparse-checkout: |
+            src/
+          sparse-checkout-cone-mode: false
+
+      - name: Set up Go
+        uses: actions/setup-go@d35c59abb061a4a6fb18e82ac0862c26744d6ab5 # v5.5.0
+        with:
+          go-version-file: nebula/src/go.mod
+          cache: true
+          cache-dependency-path: nebula/src/go.sum
+
+      - name: Build app and documentation site
+        run: |
+          cd nebula/src
+          CGO_ENABLED=0 go build -buildvcs=false -o nebula .
+          cd ..
+          mkdir -p vault output
+          cp -R ../docs/. vault/
+          NEBULA_INPUT=vault \
+          NEBULA_OUTPUT=output/docs \
+          NEBULA_SITE_NAME="keeb.test Docs" \
+          NEBULA_SITE_THEME=dark \
+          NEBULA_GRAPH_MODE=2d \
+          NEBULA_CLEAN_URLS=true \
+          ./src/nebula
+          cp ../index.html ../style.css ../app.js output/
+
+      - name: Configure Pages
+        uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5.0.0
+
+      - name: Upload site artifact
+        uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3.0.1
+        with:
+          path: nebula/output
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4.0.5
