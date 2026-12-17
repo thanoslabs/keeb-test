@@ -31,6 +31,7 @@ let activeProfile=preferences.sound, volume=preferences.volume/100, rgb=preferen
 const held=new Set(), meshesByCode=new Map(), hitTargets=[];
 let audioContext;
 const sceneRoot=document.querySelector('#scene');
+const room=sceneRoot.closest('.room');
 const scene=new THREE.Scene(); scene.background=new THREE.Color('#c7a277');
 const camera=new THREE.PerspectiveCamera(36,1,.1,100);camera.up.set(0,0,1);
 const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.domElement.setAttribute('aria-hidden','true');sceneRoot.append(renderer.domElement);
@@ -160,13 +161,16 @@ picker.addEventListener('change',async()=>{
 
 const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();
 function resize(){
-  const w=sceneRoot.clientWidth, h=sceneRoot.clientHeight, aspect=w/h;
-  renderer.setSize(w,h,false);
-  // Frame the cuffs above the trail without cropping the desk texture.
-  const compact=sceneRoot.closest('.mobile-compact');
-  camera.clearViewOffset();
-  if(compact)camera.setViewOffset(w,h,0,h*.105,w,h);
-  camera.aspect=aspect;
+  const w=sceneRoot.clientWidth, canvasHeight=sceneRoot.clientHeight;
+  const h=room.clientHeight;
+  if(!w||!h||!canvasHeight)return;
+  const aspect=w/h;
+  const size=renderer.getSize(new THREE.Vector2());
+  if(size.width!==w||size.height!==canvasHeight)renderer.setSize(w,canvasHeight,false);
+  // Keep the desk edge-to-edge while aiming at the visible area above the IME.
+  const compact=room.classList.contains('mobile-compact');
+  const top=room.getBoundingClientRect().top-sceneRoot.getBoundingClientRect().top;
+  camera.setViewOffset(w,h,0,(compact?h*.105:0)-top,w,canvasHeight);
   camera.fov=aspect<.75 ? 30 : 14;
   const width=Math.max(12.95*layouts[current].units/15, (current==="ansi"?6.2:7.8)*aspect*(compact?1.27:1));
   const distance=width/(2*Math.tan(THREE.MathUtils.degToRad(camera.fov/2))*aspect);
@@ -269,7 +273,7 @@ function release(code){
   if(voice&&volume>0)player.play(voice.profile,true,code,voice.pan);
   voices.delete(code);
 }
-const mobileInput=initMobile({press,release,held,meshesByCode,activateAudio});
+const mobileInput=initMobile({press,release,held,meshesByCode,activateAudio,resize});
 document.addEventListener('keydown',e=>{
   // Virtual keyboards may send both key events and editable text. Use the
   // committed edit for text, including IME input, and keep shortcuts native.

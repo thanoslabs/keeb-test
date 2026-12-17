@@ -15,13 +15,14 @@ function keyFor(char,keys){
   return punctuation[char];
 }
 
-export function initMobile({press,release,held,meshesByCode,activateAudio}){
+export function initMobile({press,release,held,meshesByCode,activateAudio,resize}){
   const input=document.querySelector('#mobileInput');
   const button=document.querySelector('#mobileType');
   const room=document.querySelector('.room');
   const scene=document.querySelector('#scene');
   const viewport=window.visualViewport;
   if(!matchMedia('(pointer: coarse), (any-pointer: coarse)').matches)return null;
+  room.classList.add('mobile-room');
   input.hidden=button.hidden=false;
   const timers=new Map();
   function tap(code){
@@ -92,6 +93,7 @@ export function initMobile({press,release,held,meshesByCode,activateAudio}){
     room.style.height=height+'px';
     room.style.top=(viewport?.offsetTop??0)+'px';
     room.classList.toggle('mobile-compact',height<370);
+    resize();
     button.querySelector('span').textContent=keyboardVisible?'Done':'Tap to type';
     button.setAttribute('aria-label',keyboardVisible?'Hide keyboard':'Show keyboard');
   }

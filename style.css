@@ -49,3 +49,5 @@
 .mobile-compact .key-trail{bottom:1%;height:17%;font-size:min(4vw,7vh,19px)}
 .mobile-compact #settingsButton,.mobile-compact #mobileType:not([hidden]){top:5px;height:36px}
 .mobile-compact #settingsButton{width:36px}
+/* Keep the WebGL desk and its projected indicators on the layout viewport. */
+.mobile-room #scene,.mobile-room #travelMeters{position:fixed;inset:0}
