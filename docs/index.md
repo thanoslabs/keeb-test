@@ -1,7 +1,7 @@
 ---
-title: Home
+title: keeb.test
 ---
 
-Project documentation. Every markdown file under `docs/` is built into a static site by [nebula-md](https://github.com/thanoslabs/nebula-md) and published to GitHub Pages on merge to `main` (public repositories only).
+# keeb.test
 
-Link between pages with Obsidian-style `[[wikilinks]]`.
+A browser based keyboard playground. Try the [[roadmap|project roadmap]] for the planned keyboard, sound and hardware features.
