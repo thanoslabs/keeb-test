@@ -1,3 +1,5 @@
+import {preferences} from './preferences.js';
+
 // Wooting HID formats documented by https://analogsense.org/JavaScript-SDK/AnalogSense.js
 // Only request the analog collections. No configuration reports are sent.
 const filters = [
@@ -83,10 +85,10 @@ export function initTravel(){
       if(!next.opened)await next.open();
       channel=collection(next);
       device=next;
-      enabled.checked=false;
+      enabled.checked=preferences.analogToggle;
       enabled.disabled=false;
       button.textContent='Disconnect';
-      status.textContent=device.productName+' connected · analog travel off';
+      applyTravel();
     }catch(error){
       disconnect(error.name==='NotFoundError'?'No keyboard selected.':'Could not open keyboard. Close other HID apps and retry.');
     }finally{
@@ -109,7 +111,7 @@ export function initTravel(){
       }
     }).catch(()=>{});
   }
-  enabled.onchange=()=>{
+  function applyTravel(){
     clear();
     streaming=false;
     if(!device)return;
@@ -120,7 +122,8 @@ export function initTravel(){
       device.removeEventListener('inputreport',report);
       status.textContent=device.productName+' connected · analog travel off';
     }
-  };
+  }
+  enabled.onchange=applyTravel;
   window.addEventListener('blur',clear);
   document.addEventListener('visibilitychange',clear);
   return {

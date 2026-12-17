@@ -6,10 +6,27 @@ import { GLTFLoader } from './vendor/three/addons/loaders/GLTFLoader.js';
 import {createPlayer} from './assets/switches.js';
 import {createHands} from './assets/hands.js';
 import {initTravel} from './assets/travel.js';
+import {preferences,remember} from './assets/preferences.js';
+
+const settings=document.querySelector('#settingsPanel');
+for(const id of ['volume','glowMode','glowColor','handsToggle','travelToggle','rgbToggle']){
+  const control=document.getElementById(id);
+  if(control.type==='checkbox')control.checked=preferences[id];
+  else control.value=preferences[id];
+}
+document.querySelector('#volumeValue').value=preferences.volume+'%';
+for(const option of settings.querySelectorAll('.sound-option')){
+  option.classList.toggle('selected',option.dataset.sound===preferences.sound);
+}
+settings.addEventListener('input',({target})=>{
+  if(target.type==='checkbox')remember(target.id,target.checked);
+  else if(target.id==='volume')remember('volume',target.valueAsNumber);
+  else if(target.id==='glowColor'||target.id==='glowMode')remember(target.id,target.value);
+});
 const travel=initTravel();
 let hands, handsLoading, player;
 const voices=new Map();
-let activeProfile='thocky', volume=.65, rgb=true;
+let activeProfile=preferences.sound, volume=preferences.volume/100, rgb=preferences.rgbToggle;
 const held=new Set(), meshesByCode=new Map(), hitTargets=[];
 let audioContext;
 const sceneRoot=document.querySelector('#scene');
@@ -130,19 +147,23 @@ document.querySelector('#rgbToggle').addEventListener('change',e=>{
   rgb=e.target.checked;
   refreshGlow();
 });
-document.querySelector('#handsToggle').addEventListener('change',async e=>{
+refreshGlow();
+const handsToggle=document.querySelector('#handsToggle');
+async function updateHands(){
   try{
     handsLoading??=createHands(scene,meshesByCode);
     hands=await handsLoading;
   }catch(error){
     handsLoading=null;
-    e.target.checked=false;
+    handsToggle.checked=false;
     console.error('Could not load hands',error);
     return;
   }
-  hands.visible=e.target.checked;
-  if(e.target.checked)for(const code of held)hands.press(code);
-});
+  hands.visible=handsToggle.checked;
+  if(handsToggle.checked)for(const code of held)hands.press(code);
+}
+handsToggle.addEventListener('change',updateHands);
+if(handsToggle.checked)updateHands();
 const trail=document.querySelector('#keyTrail');let keyHistory=[];
 function showKey(item){const label=item.code==='Space'?'space':item.label.length===1?item.label.toUpperCase():item.label;keyHistory.push(label);keyHistory=keyHistory.slice(-9);trail.replaceChildren(...keyHistory.map((key,i)=>{const span=document.createElement('span');span.className='trail-key';const age=keyHistory.length-1-i;if(age)span.dataset.age=Math.min(age,7);span.textContent=key;span.setAttribute('aria-hidden','true');return span}));}
 function press(code){
@@ -181,6 +202,7 @@ renderer.domElement.addEventListener('pointerup',e=>{if(renderer.domElement.hasP
 renderer.domElement.addEventListener('pointermove',e=>{const r=renderer.domElement.getBoundingClientRect();pointer.x=((e.clientX-r.left)/r.width)*2-1;pointer.y=-((e.clientY-r.top)/r.height)*2+1;raycaster.setFromCamera(pointer,camera);const hit=raycaster.intersectObjects(hitTargets,false)[0];renderer.domElement.style.cursor=hit?'pointer':'default'});
 const settingsButton=document.querySelector('#settingsButton'),panel=document.querySelector('#settingsPanel');function setPanel(open){panel.classList.toggle('open',open);panel.setAttribute('aria-hidden',String(!open));panel.toggleAttribute('inert',!open);settingsButton.setAttribute('aria-expanded',String(open));settingsButton.setAttribute('aria-label',open?'Close settings':'Open settings')};settingsButton.addEventListener('click',()=>setPanel(!panel.classList.contains('open')));document.querySelector('#closeSettings').addEventListener('click',()=>setPanel(false));document.addEventListener('pointerdown',e=>{if(panel.classList.contains('open')&&!panel.contains(e.target)&&!settingsButton.contains(e.target))setPanel(false)});document.addEventListener('keydown',e=>{if(e.key==='Escape')setPanel(false)});
 document.querySelectorAll('.sound-option').forEach(button=>button.addEventListener('click',()=>{document.querySelector('.sound-option.selected')?.classList.remove('selected');button.classList.add('selected');activeProfile=button.dataset.sound;
+  remember('sound',activeProfile);
   activateAudio();
   const profile=activeProfile;
   player.warm(profile).then(()=>{

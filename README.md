@@ -27,6 +27,10 @@ Open [ansi.blend](model/ansi.blend) in Blender 5.3.1. Each cap is named for its 
 
 To regenerate the model, edit [layout.json](model/layout.json) or [build.py](model/build.py) and run `blender -b --factory-startup -P model/build.py -- final` from the project directory. This replaces the blend, GLB, and preview, so save manual edits separately. The export uses metres and Y-up coordinates. The desk, camera, and studio lighting belong to the preview scene.
 
+## Saved preferences
+
+Sound profile, volume, RGB mode and colour, typing hands, analog travel and per-key indicators are remembered in this browser using local storage. Clearing site data resets them. If storage is unavailable, settings still work for the current tab. Key history, travel readings and device identifiers are never saved by the app.
+
 ## Typing options
 
 Open the gear menu to enable **Typing hands** (off by default). The stylized hands follow clicks and physical keys. When two held keys share a finger, the most recently pressed one gets priority. The keys themselves remain independently playable.
@@ -39,7 +43,7 @@ The optional cartoon hands load from `assets/hands.glb` on first use. Run `blend
 
 ## Experimental Wooting travel
 
-Use Chrome or Edge on HTTPS or localhost. In settings choose **Wooting → Connect keyboard**, select the keyboard, then enable **Analog travel** and press a key. Both switches start off. Previously authorized devices can be detected, but each session requires explicit connection and activation before reading. Input is processed in memory while the page has focus. Disconnect stops reading.
+Use Chrome or Edge on HTTPS or localhost. In settings choose **Wooting → Connect keyboard**, select the keyboard, then enable **Analog travel** and press a key. Both switches start off on first use. Previously authorized devices can be detected, but each session requires an explicit connection before applying your saved analog preference. Input is processed in memory while the page has focus. Disconnect stops reading.
 
 **Travel indicator** starts off. Each pressed key displays its own slim, solid mint bar. The bar disappears on release. Percentages reflect the device's normalized reading, not calibrated millimetres. Partial travel moves each key independently. Sound, RGB and history follow normal actuation events. Clicks and standard keyboards retain digital travel.
 
