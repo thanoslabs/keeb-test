@@ -8,6 +8,7 @@ on:
       - "index.html"
       - "style.css"
       - "assets/**"
+      - "vendor/**"
       - "docs/**"
       - ".github/workflows/pages.yaml"
   workflow_dispatch:
@@ -66,6 +67,7 @@ jobs:
           ./src/nebula
           cp ../index.html ../style.css ../app.js output/
           cp -R ../assets output/assets
+          cp -R ../vendor output/vendor
 
       - name: Configure Pages
         uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5.0.0
