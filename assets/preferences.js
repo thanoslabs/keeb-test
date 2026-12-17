@@ -2,7 +2,7 @@
 const key='keeb-test.preferences.v1';
 const defaults={
   layout:'ansi',sound:'thocky',volume:65,rgbToggle:true,glowMode:'random',glowColor:'#ff7948',
-  handsToggle:false,analogToggle:false,travelToggle:false
+  handsToggle:true,analogToggle:false,travelToggle:false
 };
 
 function valid(name,value){

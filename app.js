@@ -162,9 +162,13 @@ const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();
 function resize(){
   const w=sceneRoot.clientWidth, h=sceneRoot.clientHeight, aspect=w/h;
   renderer.setSize(w,h,false);
+  // Frame the cuffs above the trail without cropping the desk texture.
+  const compact=sceneRoot.closest('.mobile-compact');
+  camera.clearViewOffset();
+  if(compact)camera.setViewOffset(w,h,0,h*.105,w,h);
   camera.aspect=aspect;
   camera.fov=aspect<.75 ? 30 : 14;
-  const width=Math.max(12.95*layouts[current].units/15, (current==="ansi"?6.2:7.8)*aspect);
+  const width=Math.max(12.95*layouts[current].units/15, (current==="ansi"?6.2:7.8)*aspect*(compact?1.27:1));
   const distance=width/(2*Math.tan(THREE.MathUtils.degToRad(camera.fov/2))*aspect);
   camera.position.set(0,-distance*.68,distance*.7332);
   camera.lookAt(0,0,0);

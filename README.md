@@ -43,7 +43,7 @@ Layout, sound profile, volume, RGB mode and colour, typing hands, analog travel 
 
 ## Typing options
 
-Open the gear menu to enable **Typing hands** (off by default). The stylized hands follow clicks and physical keys. When two held keys share a finger, the most recently pressed one gets priority. The keys themselves remain independently playable.
+**Typing hands** starts on. Use the gear menu to turn it off. The stylized hands follow clicks and physical keys. When two held keys share a finger, the most recently pressed one gets priority. The keys themselves remain independently playable.
 
 **RGB glow** supports a random hue per press or a fixed colour from the picker. Switch off RGB to disable the effect.
 
@@ -61,6 +61,6 @@ The decoder targets Wooting v1 and v2 analog reports using the [AnalogSense prot
 
 ## Mobile typing
 
-On touch devices the tester requests the native keyboard on load. If the browser requires a gesture, tap **Type** or the desk. **Done** dismisses the keyboard. The scene and trail follow the visible viewport as the keyboard opens and closes.
+On touch devices the tester requests the native keyboard on load. If the browser requires a gesture, tap **Tap to type** or the desk. **Done** dismisses the keyboard. The scene and trail follow the visible viewport as the keyboard opens and closes.
 
-Mobile input maps committed letters, digits and punctuation to the displayed ANSI keys. The app clears the typing field after each edit. Native keyboards may combine characters or omit modifier events, so these animations represent text input rather than measured switch travel.
+Mobile input tracks changes as the keyboard composes a word, mapping letters, digits and punctuation to the displayed ANSI keys. The app clears the field after each completed edit or when focus leaves it. Native keyboards may combine characters or omit modifier events, so these animations represent text input rather than measured switch travel.
