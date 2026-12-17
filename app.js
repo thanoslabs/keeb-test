@@ -3,10 +3,13 @@ import { RoomEnvironment } from './vendor/three/addons/environments/RoomEnvironm
 
 import { GLTFLoader } from './vendor/three/addons/loaders/GLTFLoader.js';
 
-const soundProfiles = {thocky:'topre',clacky:'mxbrown',clicky:'mxblue',creamy:'cream'};
+import {createPlayer} from './assets/switches.js';
+import {createHands} from './assets/hands.js';
+let hands, player;
+const voices=new Map();
 let activeProfile='thocky', volume=.65, rgb=true;
-const held=new Set(), meshesByCode=new Map(), hitTargets=[], audioBuffers=new Map();
-let audioContext, masterGain;
+const held=new Set(), meshesByCode=new Map(), hitTargets=[];
+let audioContext;
 const sceneRoot=document.querySelector('#scene');
 const scene=new THREE.Scene(); scene.background=new THREE.Color('#c7a277');
 const camera=new THREE.PerspectiveCamera(36,1,.1,100);camera.up.set(0,0,1);
@@ -96,20 +99,95 @@ function resize(){
 }
 new ResizeObserver(resize).observe(sceneRoot);
 resize();
-function activateAudio(){if(!audioContext){audioContext=new (window.AudioContext||window.webkitAudioContext)();masterGain=audioContext.createGain();masterGain.gain.value=volume;masterGain.connect(audioContext.destination)}if(audioContext.state==='suspended')audioContext.resume();}
-function sampleFile(profile,kind,index){const names=kind==='press'?['GENERIC_R0.mp3','GENERIC_R1.mp3','GENERIC_R2.mp3','GENERIC_R3.mp3','GENERIC_R4.mp3']:['GENERIC.mp3'];return `assets/sounds/${profile}/${kind}/${names[index]}`;}
-async function getSample(profile,kind,index){const path=sampleFile(profile,kind,index);if(audioBuffers.has(path))return audioBuffers.get(path);activateAudio();const promise=fetch(path).then(r=>{if(!r.ok)throw Error('Audio sample unavailable');return r.arrayBuffer()}).then(b=>audioContext.decodeAudioData(b));audioBuffers.set(path,promise);return promise;}
-function play(kind){if(volume<=0)return;activateAudio();const profile=soundProfiles[activeProfile],pressIndex=Math.floor(Math.random()*5),releaseIndex=0;getSample(profile,kind,kind==='press'?pressIndex:releaseIndex).then(buffer=>{if(!buffer||!audioContext)return;const src=audioContext.createBufferSource(),gain=audioContext.createGain();src.buffer=buffer;src.playbackRate.value=Math.pow(2,(Math.random()*34-17)/1200);gain.gain.value=kind==='press'?.78:.56;src.connect(gain).connect(masterGain);src.start()}).catch(()=>{});}
+function activateAudio(){
+  if(!player){
+    audioContext=new AudioContext({latencyHint:'interactive'});
+    player=createPlayer(audioContext,volume);
+    player.warm(activeProfile);
+  }
+  if(audioContext.state==='suspended')audioContext.resume();
+}
+const glowMode=document.querySelector('#glowMode');
+const glowColor=document.querySelector('#glowColor');
+function illuminate(key){
+  if(glowMode.value==='fixed') key.material.emissive.set(glowColor.value);
+  else key.material.emissive.setHSL(Math.random(),.84,.48);
+  key.material.emissiveIntensity=rgb ? .85 : 0;
+}
+function refreshGlow(){
+  document.querySelector('#glowOptions').hidden=!rgb;
+  glowColor.hidden=glowMode.value!=='fixed';
+  for(const key of hitTargets){
+    if(held.has(key.userData.code))illuminate(key);
+    else key.material.emissiveIntensity=0;
+  }
+}
+glowMode.addEventListener('change',refreshGlow);
+glowColor.addEventListener('input',refreshGlow);
+document.querySelector('#rgbToggle').addEventListener('change',e=>{
+  rgb=e.target.checked;
+  refreshGlow();
+});
+document.querySelector('#handsToggle').addEventListener('change',e=>{
+  hands??=createHands(scene,meshesByCode);
+  hands.visible=e.target.checked;
+  if(e.target.checked)for(const code of held)hands.press(code);
+});
 const trail=document.querySelector('#keyTrail');let keyHistory=[];
 function showKey(item){const label=item.code==='Space'?'space':item.label.length===1?item.label.toUpperCase():item.label;keyHistory.push(label);keyHistory=keyHistory.slice(-9);trail.replaceChildren(...keyHistory.map((key,i)=>{const span=document.createElement('span');span.className='trail-key';const age=keyHistory.length-1-i;if(age)span.dataset.age=Math.min(age,7);span.textContent=key;span.setAttribute('aria-hidden','true');return span}));}
-function press(code,source='keyboard'){if(held.has(code))return;const key=meshesByCode.get(code);if(!key)return;held.add(code);key.position.y=key.userData.rest-.0028;key.material.emissive.set(rgb?new THREE.Color().setHSL(Math.random(),.78,.42):new THREE.Color('#000000'));key.material.emissiveIntensity=rgb?0.8:0;showKey(key.userData);play('press');}
-function release(code){if(!held.delete(code))return;const key=meshesByCode.get(code);if(key){key.material.emissive.set('#000000');key.material.emissiveIntensity=0}play('release');}
-document.addEventListener('keydown',e=>{if(e.repeat||((e.metaKey||e.ctrlKey||e.altKey)&&!(/^(Meta|Control|Alt)/.test(e.code))))return;if(meshesByCode.has(e.code)){e.preventDefault();press(e.code)}});
+function press(code){
+  const key=meshesByCode.get(code);
+  if(!key||held.has(code))return;
+  held.add(code);
+  key.position.y=key.userData.rest-.0028;
+  illuminate(key);
+  hands?.press(code);
+  showKey(key.userData);
+  if(volume>0){
+    activateAudio();
+    const pan=key.position.x*1.55;
+    voices.set(code,{profile:activeProfile,pan});
+    player.play(activeProfile,false,code,pan);
+  }
+}
+function release(code){
+  if(!held.delete(code))return;
+  hands?.release(code);
+  const voice=voices.get(code);
+  if(voice&&volume>0)player.play(voice.profile,true,code,voice.pan);
+  voices.delete(code);
+}
+document.addEventListener('keydown',e=>{if((panel.contains(e.target)&&panel.classList.contains("open"))||e.repeat||((e.metaKey||e.ctrlKey||e.altKey)&&!(/^(Meta|Control|Alt)/.test(e.code))))return;if(meshesByCode.has(e.code)){e.preventDefault();press(e.code)}});
 document.addEventListener('keyup',e=>release(e.code));window.addEventListener('blur',()=>[...held].forEach(release));
-let pointerCode=null;renderer.domElement.addEventListener('pointerdown',e=>{const r=renderer.domElement.getBoundingClientRect();pointer.x=((e.clientX-r.left)/r.width)*2-1;pointer.y=-((e.clientY-r.top)/r.height)*2+1;raycaster.setFromCamera(pointer,camera);const found=raycaster.intersectObjects(hitTargets,false)[0];if(found){pointerCode=found.object.userData.code;press(pointerCode,'pointer');renderer.domElement.setPointerCapture(e.pointerId)}});
+let pointerCode=null;
+renderer.domElement.addEventListener('lostpointercapture',()=>{
+  if(pointerCode)release(pointerCode);
+  pointerCode=null;
+});
+renderer.domElement.addEventListener('pointerdown',e=>{const r=renderer.domElement.getBoundingClientRect();pointer.x=((e.clientX-r.left)/r.width)*2-1;pointer.y=-((e.clientY-r.top)/r.height)*2+1;raycaster.setFromCamera(pointer,camera);const found=raycaster.intersectObjects(hitTargets,false)[0];if(found){pointerCode=found.object.userData.code;press(pointerCode);renderer.domElement.setPointerCapture(e.pointerId)}});
 renderer.domElement.addEventListener('pointerup',e=>{if(renderer.domElement.hasPointerCapture(e.pointerId))renderer.domElement.releasePointerCapture(e.pointerId);if(pointerCode){release(pointerCode);pointerCode=null}});
 renderer.domElement.addEventListener('pointermove',e=>{const r=renderer.domElement.getBoundingClientRect();pointer.x=((e.clientX-r.left)/r.width)*2-1;pointer.y=-((e.clientY-r.top)/r.height)*2+1;raycaster.setFromCamera(pointer,camera);const hit=raycaster.intersectObjects(hitTargets,false)[0];renderer.domElement.style.cursor=hit?'pointer':'default'});
 const settingsButton=document.querySelector('#settingsButton'),panel=document.querySelector('#settingsPanel');function setPanel(open){panel.classList.toggle('open',open);panel.setAttribute('aria-hidden',String(!open));panel.toggleAttribute('inert',!open);settingsButton.setAttribute('aria-expanded',String(open));settingsButton.setAttribute('aria-label',open?'Close settings':'Open settings')};settingsButton.addEventListener('click',()=>setPanel(!panel.classList.contains('open')));document.querySelector('#closeSettings').addEventListener('click',()=>setPanel(false));document.addEventListener('pointerdown',e=>{if(panel.classList.contains('open')&&!panel.contains(e.target)&&!settingsButton.contains(e.target))setPanel(false)});document.addEventListener('keydown',e=>{if(e.key==='Escape')setPanel(false)});
-document.querySelectorAll('.sound-option').forEach(button=>button.addEventListener('click',()=>{document.querySelector('.sound-option.selected')?.classList.remove('selected');button.classList.add('selected');activeProfile=button.dataset.sound;play('press')}));
-document.querySelector('#volume').addEventListener('input',e=>{volume=Number(e.target.value)/100;if(masterGain)masterGain.gain.setTargetAtTime(volume,audioContext.currentTime,.02);document.querySelector('#volumeValue').value=`${e.target.value}%`});document.querySelector('#rgbToggle').addEventListener('change',e=>{rgb=e.target.checked;if(!rgb)for(const code of held){const key=meshesByCode.get(code);if(key)key.material.emissiveIntensity=0}});document.querySelector('#clearFeed').addEventListener('click',()=>{keyHistory=[];trail.replaceChildren()});
-const timer=new THREE.Timer();function frame(){requestAnimationFrame(frame);timer.update();const dt=Math.min(timer.getDelta(),.05);for(const key of hitTargets){const target=key.userData.rest-(held.has(key.userData.code)?.0028:0);key.position.y=THREE.MathUtils.damp(key.position.y,target,19,dt)}renderer.render(scene,camera)}frame();
+document.querySelectorAll('.sound-option').forEach(button=>button.addEventListener('click',()=>{document.querySelector('.sound-option.selected')?.classList.remove('selected');button.classList.add('selected');activeProfile=button.dataset.sound;
+  activateAudio();
+  const profile=activeProfile;
+  player.warm(profile).then(()=>{
+    if(profile!==activeProfile)return;
+    player.play(profile);
+    player.play(profile,true,'',0,.095);
+  })}));
+document.querySelector('#volume').addEventListener('input',e=>{volume=Number(e.target.value)/100;player?.volume(volume);document.querySelector('#volumeValue').value=`${e.target.value}%`});document.querySelector('#clearFeed').addEventListener('click',()=>{keyHistory=[];trail.replaceChildren()});
+const timer=new THREE.Timer();
+function frame(){
+  requestAnimationFrame(frame);
+  timer.update();
+  const dt=Math.min(timer.getDelta(),.05);  hands?.update(dt);
+  for(const key of hitTargets){
+    const down=held.has(key.userData.code);
+    if(!down)key.material.emissiveIntensity*=Math.exp(-13*dt);
+    const target=key.userData.rest-(down ? .0028 : 0);
+    key.position.y=THREE.MathUtils.damp(key.position.y,target,19,dt);
+  }
+  renderer.render(scene,camera);
+}
+frame();
