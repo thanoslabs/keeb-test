@@ -6,7 +6,7 @@ A little keyboard tester for a little desk. Press a key on the graphite 60% boar
 
 ## Try it locally
 
-Open `index.html` from a static file server. The scene loads Three.js from jsDelivr, and sound begins after your first key press to follow browser autoplay rules. Keyboard input remains in memory for the open tab only.
+Open `index.html` from a static file server. The scene loads Three.js and the GLB locally, and sound begins after your first key press to follow browser autoplay rules. Keyboard input remains in memory for the open tab only.
 
 ## First release
 
@@ -19,3 +19,10 @@ Open `index.html` from a static file server. The scene loads Three.js from jsDel
 The 3D scene uses a local copy of Three.js r187, so it does not depend on a third-party script CDN. Recorded samples are from [kbsim](https://github.com/tplai/kbsim) under the MIT License; see [audio attribution](assets/sounds/LICENSE.md). Standard browser key events do not expose analog travel, so Wooting analog support is not implemented.
 
 See [the project roadmap](docs/roadmap.md) for upcoming keyboard presets, custom layouts and hardware integration.
+
+
+## Keyboard model
+
+Open [ansi.blend](model/ansi.blend) in Blender 5.3.1. Each cap is named for its event code and carries custom properties `code` and `label`. Legends and homing bars move with the cap. The browser loads [ansi.glb](assets/ansi.glb) with the local Three.js r187 GLTFLoader. The Fn key is clickable even on keyboards that handle it internally.
+
+To regenerate the model, edit [layout.json](model/layout.json) or [build.py](model/build.py) and run `blender -b --factory-startup -P model/build.py -- final` from the project directory. This replaces the blend, GLB, and preview, so save manual edits separately. The export uses metres and Y-up coordinates. The desk, camera, and studio lighting belong to the preview scene.
