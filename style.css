@@ -10,3 +10,7 @@
 /* Let the rendered tabletop carry the scene texture without broad CSS bands. */
 .room:before{display:none}
 .grain{opacity:.04}
+.settings-panel{max-height:calc(100dvh - 100px);overflow:auto}
+#glowOptions[hidden]{display:none}
+#glowMode{margin-left:auto;font:inherit;color:inherit;background:#ffffff61;border:1px solid var(--line);border-radius:7px;padding:5px 8px}
+#glowColor{width:32px;height:28px;border:0;padding:0;background:none;cursor:pointer}

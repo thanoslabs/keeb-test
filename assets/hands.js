@@ -1,0 +1,128 @@
+import * as T from '../vendor/three/three.module.js';
+import {GLTFLoader} from '../vendor/three/addons/loaders/GLTFLoader.js';
+
+const V=T.Vector3;
+const skin=new T.MeshStandardMaterial({color:0xffb18b,roughness:.78});
+const gold=new T.MeshStandardMaterial({color:0xffa518,roughness:.68});
+
+// Calculate falloff along each digit once, keeping the webs attached.
+function bind(mesh){
+  const {roots,tips}=mesh.userData;
+  const position=mesh.geometry.attributes.position;
+  const rest=position.clone();
+  const fingers=Array.from({length:5},(_,i)=>{
+    const root=new V().fromArray(roots,3*i);
+    const tip=new V().fromArray(tips,3*i);
+    return {tip,root,axis:tip.clone().sub(root),offset:new V(),targets:new Map(),vertices:[]};
+  });
+  for(let i=0;i<position.count;i++){
+    const point=new V().fromBufferAttribute(rest,i);
+    let closest=Infinity, owner, weight;
+    for(const f of fingers){
+      const t=T.MathUtils.clamp(point.clone().sub(f.root).dot(f.axis)/f.axis.lengthSq(),0,1);
+      const distance=point.distanceTo(f.root.clone().lerp(f.tip,t));
+      if(distance<closest){
+        closest=distance;
+        owner=f;
+        weight=T.MathUtils.smoothstep(t,.13,.96)*(1-T.MathUtils.smoothstep(distance,.22,.38));
+      }
+    }
+    if(weight>0)owner.vertices.push([i,weight]);
+  }
+  return {fingers,pose(){
+    for(const f of fingers){
+      for(const [i,w] of f.vertices){
+        position.setXYZ(i,rest.getX(i)+w*f.offset.x,rest.getY(i)+w*f.offset.y,rest.getZ(i)+w*f.offset.z);
+      }
+    }
+    position.needsUpdate=true;
+    mesh.geometry.computeVertexNormals();
+  }};
+}
+
+export async function createHands(scene,keys){
+  const {scene:model}=await new GLTFLoader().loadAsync(new URL('./hands.glb',import.meta.url).href);
+  const group=new T.Group();
+  scene.add(group);
+  const hands=[],byCode=new Map();
+  const rows=[
+    ['Escape Digit1 KeyQ KeyA Tab CapsLock ShiftLeft ControlLeft','Digit2 KeyW KeyS KeyZ MetaLeft','Digit3 KeyE KeyD KeyX KeyC AltLeft','Digit4 Digit5 KeyR KeyT KeyF KeyG KeyV KeyB',''],
+    ['Digit0 KeyP Minus Equal Backspace BracketLeft BracketRight Backslash Semicolon Quote Enter ShiftRight ControlRight','Digit9 KeyO KeyL Slash ContextMenu','Digit8 KeyI KeyK Period Fn','Digit6 Digit7 KeyY KeyU KeyH KeyJ KeyN KeyM Comma','Space AltRight']
+  ];
+  for(const [i,side] of [-1,1].entries()){
+    const palm=new T.Group();
+    palm.scale.x=side;
+    const origin=new V(side*2.23,-2.33,.99);
+    palm.position.copy(origin);
+    group.add(palm);
+    const source=model.getObjectByName('Hand');
+    const mesh=new T.Mesh(source.geometry.clone(),skin);
+    mesh.userData=source.userData;
+    mesh.castShadow=true;
+    palm.add(mesh);
+    const profile=[[0,-.47],[.61,-.47],[.69,-.45],[.74,-.39],[.75,-.32],
+      [.735,.28],[.72,.36],[.68,.41],[.62,.43],[0,.43]];
+    const cuff=new T.Mesh(new T.LatheGeometry(profile.map(([r,y])=>new T.Vector2(r,y)),48),gold);
+    cuff.position.set(.37,-1.31,-.155);
+    cuff.rotation.set(.34,0,.34,"ZXY");
+    cuff.scale.z=.76;
+    cuff.castShadow=true;
+    palm.add(cuff);
+    const {fingers,pose}=bind(mesh);
+    fingers.forEach((f,j)=>{
+      f.home=f.tip.clone().multiply(palm.scale).add(origin);
+      for(const code of rows[i][j].split(' ').filter(Boolean))byCode.set(code,f);
+    });
+    hands.push({palm,origin,fingers,pose,shift:new V()});
+  }
+  return {
+    press(code) {
+      if(!group.visible)return;
+      const finger=byCode.get(code);
+      if(!finger)return;
+      const target=keys.get(code).getWorldPosition(new V());
+      // Land the finger pad on the depressed cap, accounting for each row.
+      const surface = keys.get(code).geometry;
+      if(!surface.boundingBox)surface.computeBoundingBox();
+      target.z += (surface.boundingBox.max.y-.0034)*.68/.01905 + .19;
+      if(code==='Space')target.x=.79;
+      finger.targets.set(code,{target,until:Infinity,start:performance.now()});
+    },
+    release(code) {
+      const entry=byCode.get(code)?.targets.get(code);
+      if(entry)entry.until=entry.start+125;
+    },
+    update(dt){
+      if(!group.visible)return;
+      const now=performance.now();
+      for(const {palm,origin,fingers,pose,shift} of hands){
+        const move=new V();
+        let active=0;
+        for(const f of fingers){
+          for(const [code,item] of f.targets)if(item.until<now)f.targets.delete(code);
+          f.goal=Array.from(f.targets.values()).at(-1)?.target;
+          if(f.goal){
+            move.add(f.goal.clone().sub(f.home));
+            active++;
+          }
+        }
+        if(active)move.multiplyScalar(.84/active);
+        move.z*=.32;
+        if(!active&&shift.lengthSq()<1e-7&&fingers.every(f=>f.offset.lengthSq()<1e-7))continue;
+        const blend=1-Math.exp(-(active?36:19)*dt);
+        shift.lerp(move,blend);
+        palm.position.copy(origin).add(shift);
+        for(const f of fingers){
+          const delta=f.goal ? f.goal.clone().sub(f.home).sub(move).multiply(palm.scale) : new V();
+          delta.clampLength(0,.69);
+          f.offset.lerp(delta,blend);
+        }
+        pose();
+      }
+    },
+    set visible(value){
+      group.visible=value;
+      if(!value)for(const f of byCode.values())f.targets.clear();
+    }
+  };
+}

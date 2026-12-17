@@ -26,3 +26,13 @@ See [the project roadmap](docs/roadmap.md) for upcoming keyboard presets, custom
 Open [ansi.blend](model/ansi.blend) in Blender 5.3.1. Each cap is named for its event code and carries custom properties `code` and `label`. Legends and homing bars move with the cap. The browser loads [ansi.glb](assets/ansi.glb) with the local Three.js r187 GLTFLoader. The Fn key is clickable even on keyboards that handle it internally.
 
 To regenerate the model, edit [layout.json](model/layout.json) or [build.py](model/build.py) and run `blender -b --factory-startup -P model/build.py -- final` from the project directory. This replaces the blend, GLB, and preview, so save manual edits separately. The export uses metres and Y-up coordinates. The desk, camera, and studio lighting belong to the preview scene.
+
+## Typing options
+
+Open the gear menu to enable **Typing hands** (off by default). The stylized hands follow clicks and physical keys. When two held keys share a finger, the most recently pressed one gets priority. The keys themselves remain independently playable.
+
+**RGB glow** supports a random hue per press or a fixed colour from the picker. Switch off RGB to disable the effect.
+
+[Compare the sound profiles](model/profiles.wav) in order of Thocky, Clacky, Clicky and Creamy. Each second plays four regular keys and a spacebar. The player uses the existing switch recordings with onset trimming, separate press and release levels, EQ, subtle stereo positioning and pitch variation. Larger keys use lower playback rates.
+
+The optional cartoon hands load from `assets/hands.glb` on first use. Run `blender -b --factory-startup -P model/hands.py` to rebuild the smooth hand mesh. The browser mirrors it, adds the cuffs and animates each digit using the exported root and tip positions.

@@ -25,6 +25,12 @@
       </fieldset>
       <label class="setting-row"><span>Volume</span><input id="volume" type="range" min="0" max="100" value="65"><output id="volumeValue">65%</output></label>
       <label class="setting-row"><span>RGB glow</span><input id="rgbToggle" class="switch" type="checkbox" checked></label>
+      <div class="setting-row" id="glowOptions">
+        <label for="glowMode">Glow colour</label>
+        <select id="glowMode"><option value="random">Random</option><option value="fixed">Fixed</option></select>
+        <input id="glowColor" type="color" value="#ff7948" aria-label="Fixed glow colour" hidden>
+      </div>
+      <label class="setting-row"><span>Typing hands</span><input id="handsToggle" class="switch" type="checkbox"></label>
       <div class="settings-bottom"><span>60% ANSI · 61 keys</span><button id="clearFeed" type="button">Clear key trail</button></div>
       <p class="privacy-note">Your key presses stay in this tab.</p>
     </section>
