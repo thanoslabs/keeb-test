@@ -16,6 +16,6 @@ Open `index.html` from a static file server. The scene loads Three.js from jsDel
 - A recent key trail that fades left, with the newest press shown largest
 - Session only key history and responsive desktop/mobile framing
 
-The 3D scene uses the Three.js module from jsDelivr. Recorded samples are from [kbsim](https://github.com/tplai/kbsim) under the MIT License; see [audio attribution](assets/sounds/LICENSE.md). Standard browser key events do not expose analog travel, so Wooting analog support is not implemented.
+The 3D scene uses a local copy of Three.js r187, so it does not depend on a third-party script CDN. Recorded samples are from [kbsim](https://github.com/tplai/kbsim) under the MIT License; see [audio attribution](assets/sounds/LICENSE.md). Standard browser key events do not expose analog travel, so Wooting analog support is not implemented.
 
 See [the project roadmap](docs/roadmap.md) for upcoming keyboard presets, custom layouts and hardware integration.
