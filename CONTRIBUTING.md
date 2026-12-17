@@ -1,64 +1,18 @@
 # Contributing
 
-## Getting Started
+## Getting started
 
-1. Fork the repository
-2. Clone your fork
-3. Install the pinned tool versions from `.tool-versions`: `asdf install` (or `mise install`)
-4. Create a branch: `git checkout -b feat/your-feature-name`
-4. Make your changes
-5. Commit using [conventional commits](#commit-style)
-6. Push and open a Pull Request
+1. Fork and clone the repository.
+2. Create a branch such as `feat/custom-layouts` or `fix/key-history`.
+3. Make a focused change and update the README or `docs/` when behavior changes.
+4. Open a pull request for review; do not push directly to `main`.
 
-## Branch Naming
+The app is plain HTML, CSS and JavaScript. Open `index.html` in a current browser to use it. No package installation or build step is required.
 
-Branches should follow: `feat|bug|hotfix|release|chore/brief-3-5-word-description`
+## Project conventions
 
-Examples:
-- `feat/add-user-auth`
-- `bug/fix-login-crash`
-- `hotfix/security-patch`
-- `chore/update-dependencies`
-
-## Commit Style
-
-Use [Conventional Commits](https://www.conventionalcommits.org/):
-
-```
-<type>(<scope>): <description>
-
-[optional body]
-
-[optional footer]
-```
-
-Types: `feat`, `fix`, `chore`, `docs`, `test`, `refactor`, `perf`, `ci`
-
-Examples:
-- `feat(auth): add OAuth2 login support`
-- `fix(api): correct response status code for 404`
-- `chore(deps): update go.mod dependencies`
-
-## Versioning
-
-Project artifacts (releases, tags, packages, container images) follow [Semantic Versioning](https://semver.org/):
-
-- Format is bare `X.Y.Z` — **no prefix** (`1.4.2`, not `v1.4.2`)
-- **MAJOR** — breaking changes
-- **MINOR** — backwards-compatible features
-- **PATCH** — backwards-compatible fixes
-
-Releases are cut automatically when a PR merges to `main`, based on its `major`/`minor`/`patch` label (default: `patch`). To release a specific version, run the **Release** workflow (`.github/workflows/release.yaml`) with an explicit `X.Y.Z` version.
-
-## Pull Requests
-
-- Fill out the PR template completely
-- Link any related issues
-- Ensure CI passes before requesting review
-- Maintainers will review within 48 hours
-
-## Code Standards
-
-- Write clear, commented code
-- Add tests for new functionality
-- Update documentation for user-facing changes
+- Keep the app dependency free unless a feature needs a library.
+- Do not persist or transmit keypresses; history belongs to the active browser session.
+- Prefer accessible native controls and preserve keyboard input support.
+- Use conventional commits, such as `feat(layout): add a 65 percent preset` or `fix(audio): avoid clipping at full volume`.
+- Document user visible changes in the README or the project docs.
