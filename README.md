@@ -41,6 +41,6 @@ The optional cartoon hands load from `assets/hands.glb` on first use. Run `blend
 
 Use Chrome or Edge on HTTPS or localhost. In settings choose **Wooting → Connect keyboard**, select the keyboard, then enable **Analog travel** and press a key. Both switches start off. Previously authorized devices can be detected, but each session requires explicit connection and activation before reading. Input is processed in memory while the page has focus. Disconnect stops reading.
 
-**Travel indicator** starts off. It shows the deepest active mapped key, falling back to zero at rest or a dash when disconnected. Percentages reflect the device's normalized reading, not calibrated millimetres. Partial travel moves each key independently. Sound, RGB and history follow normal actuation events. Clicks and standard keyboards retain digital travel.
+**Travel indicator** starts off. Each pressed key displays its own slim, solid mint bar. The bar disappears on release. Percentages reflect the device's normalized reading, not calibrated millimetres. Partial travel moves each key independently. Sound, RGB and history follow normal actuation events. Clicks and standard keyboards retain digital travel.
 
 The decoder targets Wooting v1 and v2 analog reports using the [AnalogSense protocol reference](https://analogsense.org/JavaScript-SDK/AnalogSense.js). Browser tests used simulated reports. Physical hardware and other Hall effect brands remain unverified.

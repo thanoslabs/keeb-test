@@ -42,11 +42,8 @@ export function initTravel(){
   const status=document.querySelector('#travelStatus');
   const enabled=document.querySelector('#analogToggle');
   const toggle=document.querySelector('#travelToggle');
-  const meter=document.querySelector('#travelMeter');
-  const fill=meter.querySelector('i');
-  const label=meter.querySelector('span');
   let device, channel, depths=new Map(), streaming=false, pending=false;
-  let last='';
+
   function active(){return !!device&&enabled.checked;}
   function clear(){depths.clear();}
   function report(event){
@@ -126,24 +123,9 @@ export function initTravel(){
   };
   window.addEventListener('blur',clear);
   document.addEventListener('visibilitychange',clear);
-  toggle.onchange=()=>{meter.hidden=!toggle.checked;};
   return {
     get connected(){return active();},
     depth:code=>depths.get(code),
-    draw(){
-      if(meter.hidden)return;
-      let peak=0,key='';
-      for(const [code,value] of depths){
-        if(value>peak){peak=value;key=code.replace(/^(Key|Digit)/,'');}
-      }
-      const percent=Math.round(peak*100);
-      const text=active() ? (key?key+' ':'')+percent+'%' : '—';
-      if(text===last)return;
-      last=text;
-      fill.style.transform='scaleY('+peak+')';
-      label.textContent=text;
-      meter.setAttribute('aria-valuenow',percent);
-      meter.setAttribute('aria-valuetext',active()?text:'Analog travel inactive');
-    }
+    get indicators(){return toggle.checked ? depths : null;}
   };
 }

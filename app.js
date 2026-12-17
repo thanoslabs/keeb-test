@@ -189,13 +189,50 @@ document.querySelectorAll('.sound-option').forEach(button=>button.addEventListen
     player.play(profile,true,'',0,.095);
   })}));
 document.querySelector('#volume').addEventListener('input',e=>{volume=Number(e.target.value)/100;player?.volume(volume);document.querySelector('#volumeValue').value=`${e.target.value}%`});document.querySelector('#clearFeed').addEventListener('click',()=>{keyHistory=[];trail.replaceChildren()});
+// Project onto the right edge of each moving cap, leaving the legend clear.
+const meterLayer=document.querySelector('#travelMeters');
+const meters=new Map();
+const anchor=new THREE.Vector3();
+function drawDepths(){
+  const readings=travel.indicators;
+  for(const [code,bar] of meters){
+    if(!readings?.has(code)){
+      bar.remove();
+      meters.delete(code);
+    }
+  }
+  if(!readings?.size)return;
+  for(const [code,depth] of readings){
+    const key=meshesByCode.get(code);
+    if(!key)continue;
+    let bar=meters.get(code);
+    if(!bar){
+      bar=document.createElement('div');
+      bar.className='key-depth';
+      bar.setAttribute('role','meter');
+      bar.setAttribute('aria-label',code+' travel');
+      bar.setAttribute('aria-valuemin','0');
+      bar.setAttribute('aria-valuemax','100');
+      bar.append(document.createElement('i'));
+      meterLayer.append(bar);
+      meters.set(code,bar);
+    }
+    if(!key.geometry.boundingBox)key.geometry.computeBoundingBox();
+    const max=key.geometry.boundingBox.max;
+    anchor.set(max.x-.0045,max.y,0).applyMatrix4(key.matrixWorld).project(camera);
+    bar.style.left=(anchor.x+1)*50+'%';
+    bar.style.top=(1-anchor.y)*50+'%';
+    bar.firstChild.style.transform='scaleY('+depth+')';
+    bar.setAttribute('aria-valuenow',Math.round(depth*100));
+  }
+}
 const timer=new THREE.Timer();
 function frame(){
   requestAnimationFrame(frame);
   timer.update();
   const dt=Math.min(timer.getDelta(),.05);
   hands?.update(dt);
-  travel.draw();
+
   for(const key of hitTargets){
     const down=held.has(key.userData.code);
     if(!down)key.material.emissiveIntensity*=Math.exp(-13*dt);
@@ -207,5 +244,6 @@ function frame(){
     key.position.y=THREE.MathUtils.damp(key.position.y,target,measured===undefined?19:95,dt);
   }
   renderer.render(scene,camera);
+  drawDepths();
 }
 frame();

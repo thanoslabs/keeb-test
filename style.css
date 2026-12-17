@@ -18,6 +18,6 @@
 #connectTravel{margin-left:auto;border:1px solid var(--line);border-radius:12px;background:#fff6;color:inherit;padding:6px 10px;font:inherit;cursor:pointer}
 #connectTravel:disabled{opacity:.5;cursor:default}
 #travelStatus{font-size:11px;line-height:1.5;margin:0 0 12px;color:#695544}
-#travelMeter{position:absolute;pointer-events:none;z-index:2;right:4%;top:50%;transform:translateY(-50%);width:clamp(8px,1vw,15px);height:min(24vw,50vh);border-radius:99px;background:#30231bb0;box-shadow:inset 0 1px 4px #0007,0 1px 1px #fff6}
-#travelMeter i{position:absolute;inset:2px;border-radius:inherit;background:linear-gradient(#caffde,#56e5ba);transform-origin:bottom;transform:scaleY(0);transition:transform 40ms linear}
-#travelMeter span{position:absolute;top:calc(100% + 9px);right:-10px;white-space:nowrap;color:#fff8ec;background:#35271ed9;border-radius:10px;font:11px ui-monospace,monospace;padding:4px 7px}
+#travelMeters{position:absolute;inset:0;pointer-events:none;z-index:2}
+.key-depth{position:absolute;left:0;top:0;transform:translate(-50%,-50%);width:clamp(3px,.46vw,8px);height:min(1.85vw,3.8vh);border-radius:99px;background:#15221ff2;box-shadow:0 0 0 1px #fff6;overflow:hidden}
+.key-depth i{position:absolute;inset:0;transform-origin:bottom;background:#62f3c3}
