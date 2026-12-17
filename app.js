@@ -5,6 +5,8 @@ import { GLTFLoader } from './vendor/three/addons/loaders/GLTFLoader.js';
 
 import {createPlayer} from './assets/switches.js';
 import {createHands} from './assets/hands.js';
+import {initTravel} from './assets/travel.js';
+const travel=initTravel();
 let hands, handsLoading, player;
 const voices=new Map();
 let activeProfile='thocky', volume=.65, rgb=true;
@@ -147,7 +149,9 @@ function press(code){
   const key=meshesByCode.get(code);
   if(!key||held.has(code))return;
   held.add(code);
-  key.position.y=key.userData.rest-.0028;
+  // Give the matching HID packet one frame to arrive before digital fallback.
+  key.userData.downAt=performance.now();
+  if(!travel.connected||pointerCode===code)key.position.y=key.userData.rest-.0028;
   illuminate(key);
   hands?.press(code);
   showKey(key.userData);
@@ -189,12 +193,18 @@ const timer=new THREE.Timer();
 function frame(){
   requestAnimationFrame(frame);
   timer.update();
-  const dt=Math.min(timer.getDelta(),.05);  hands?.update(dt);
+  const dt=Math.min(timer.getDelta(),.05);
+  hands?.update(dt);
+  travel.draw();
   for(const key of hitTargets){
     const down=held.has(key.userData.code);
     if(!down)key.material.emissiveIntensity*=Math.exp(-13*dt);
-    const target=key.userData.rest-(down ? .0028 : 0);
-    key.position.y=THREE.MathUtils.damp(key.position.y,target,19,dt);
+    // Analog snapshots drive motion even before the OS actuation event.
+    const measured=pointerCode===key.userData.code ? undefined : travel.depth(key.userData.code);
+    const waiting=down && travel.connected && performance.now()-key.userData.downAt<18 && !pointerCode;
+    const digital=down && !waiting ? .0028 : 0;
+    const target=key.userData.rest-(measured===undefined ? digital : measured*.0033);
+    key.position.y=THREE.MathUtils.damp(key.position.y,target,measured===undefined?19:95,dt);
   }
   renderer.render(scene,camera);
 }
