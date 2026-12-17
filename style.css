@@ -5,3 +5,8 @@
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 
 .scene-fallback{max-width:min(82vw,760px);max-height:78vh;overflow:auto;overflow-wrap:anywhere;white-space:pre-wrap;text-align:left;font:11px/1.5 'DM Mono',monospace}
+
+
+/* Let the rendered tabletop carry the scene texture without broad CSS bands. */
+.room:before{display:none}
+.grain{opacity:.04}

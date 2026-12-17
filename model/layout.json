@@ -1,0 +1,291 @@
+[
+  [
+    {
+      "label": "esc",
+      "code": "Escape"
+    },
+    {
+      "label": "1",
+      "code": "Digit1",
+      "sub": "!"
+    },
+    {
+      "label": "2",
+      "code": "Digit2",
+      "sub": "@"
+    },
+    {
+      "label": "3",
+      "code": "Digit3",
+      "sub": "#"
+    },
+    {
+      "label": "4",
+      "code": "Digit4",
+      "sub": "$"
+    },
+    {
+      "label": "5",
+      "code": "Digit5",
+      "sub": "%"
+    },
+    {
+      "label": "6",
+      "code": "Digit6",
+      "sub": "^"
+    },
+    {
+      "label": "7",
+      "code": "Digit7",
+      "sub": "&"
+    },
+    {
+      "label": "8",
+      "code": "Digit8",
+      "sub": "*"
+    },
+    {
+      "label": "9",
+      "code": "Digit9",
+      "sub": "("
+    },
+    {
+      "label": "0",
+      "code": "Digit0",
+      "sub": ")"
+    },
+    {
+      "label": "−",
+      "code": "Minus",
+      "sub": "_"
+    },
+    {
+      "label": "=",
+      "code": "Equal",
+      "sub": "+"
+    },
+    {
+      "label": "⌫",
+      "code": "Backspace",
+      "width": 2
+    }
+  ],
+  [
+    {
+      "label": "tab",
+      "code": "Tab",
+      "width": 1.5
+    },
+    {
+      "label": "Q",
+      "code": "KeyQ"
+    },
+    {
+      "label": "W",
+      "code": "KeyW"
+    },
+    {
+      "label": "E",
+      "code": "KeyE"
+    },
+    {
+      "label": "R",
+      "code": "KeyR"
+    },
+    {
+      "label": "T",
+      "code": "KeyT"
+    },
+    {
+      "label": "Y",
+      "code": "KeyY"
+    },
+    {
+      "label": "U",
+      "code": "KeyU"
+    },
+    {
+      "label": "I",
+      "code": "KeyI"
+    },
+    {
+      "label": "O",
+      "code": "KeyO"
+    },
+    {
+      "label": "P",
+      "code": "KeyP"
+    },
+    {
+      "label": "[",
+      "code": "BracketLeft",
+      "sub": "{"
+    },
+    {
+      "label": "]",
+      "code": "BracketRight",
+      "sub": "}"
+    },
+    {
+      "label": "\\",
+      "code": "Backslash",
+      "sub": "|",
+      "width": 1.5
+    }
+  ],
+  [
+    {
+      "label": "caps",
+      "code": "CapsLock",
+      "width": 1.75
+    },
+    {
+      "label": "A",
+      "code": "KeyA"
+    },
+    {
+      "label": "S",
+      "code": "KeyS"
+    },
+    {
+      "label": "D",
+      "code": "KeyD"
+    },
+    {
+      "label": "F",
+      "code": "KeyF"
+    },
+    {
+      "label": "G",
+      "code": "KeyG"
+    },
+    {
+      "label": "H",
+      "code": "KeyH"
+    },
+    {
+      "label": "J",
+      "code": "KeyJ"
+    },
+    {
+      "label": "K",
+      "code": "KeyK"
+    },
+    {
+      "label": "L",
+      "code": "KeyL"
+    },
+    {
+      "label": ";",
+      "code": "Semicolon",
+      "sub": ":"
+    },
+    {
+      "label": "'",
+      "code": "Quote",
+      "sub": "\""
+    },
+    {
+      "label": "↵",
+      "code": "Enter",
+      "width": 2.25
+    }
+  ],
+  [
+    {
+      "label": "⇧",
+      "code": "ShiftLeft",
+      "width": 2.25
+    },
+    {
+      "label": "Z",
+      "code": "KeyZ"
+    },
+    {
+      "label": "X",
+      "code": "KeyX"
+    },
+    {
+      "label": "C",
+      "code": "KeyC"
+    },
+    {
+      "label": "V",
+      "code": "KeyV"
+    },
+    {
+      "label": "B",
+      "code": "KeyB"
+    },
+    {
+      "label": "N",
+      "code": "KeyN"
+    },
+    {
+      "label": "M",
+      "code": "KeyM"
+    },
+    {
+      "label": ",",
+      "code": "Comma",
+      "sub": "<"
+    },
+    {
+      "label": ".",
+      "code": "Period",
+      "sub": ">"
+    },
+    {
+      "label": "/",
+      "code": "Slash",
+      "sub": "?"
+    },
+    {
+      "label": "⇧",
+      "code": "ShiftRight",
+      "width": 2.75
+    }
+  ],
+  [
+    {
+      "label": "ctrl",
+      "code": "ControlLeft",
+      "width": 1.25
+    },
+    {
+      "label": "⌘",
+      "code": "MetaLeft",
+      "width": 1.25
+    },
+    {
+      "label": "alt",
+      "code": "AltLeft",
+      "width": 1.25
+    },
+    {
+      "label": "",
+      "code": "Space",
+      "width": 6.25
+    },
+    {
+      "label": "alt",
+      "code": "AltRight",
+      "width": 1.25
+    },
+    {
+      "label": "fn",
+      "code": "Fn",
+      "width": 1.25
+    },
+    {
+      "label": "☰",
+      "code": "ContextMenu",
+      "width": 1.25
+    },
+    {
+      "label": "ctrl",
+      "code": "ControlRight",
+      "width": 1.25
+    }
+  ]
+]
