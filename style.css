@@ -11,8 +11,8 @@
 .key-trail::before{
   content:"";position:absolute;z-index:-1;left:50%;top:50%;width:calc(100% + 30px);height:56px;
   transform:translate(-50%,-50%);border-radius:999px;
-  background:linear-gradient(180deg,#241a12dc,#241a12c4);
-  box-shadow:0 6px 18px #241a1266;
+  background:linear-gradient(180deg,#241a1299,#241a127a);
+  box-shadow:0 4px 14px #241a1238;
   filter:blur(5px);opacity:0;transition:opacity .35s ease-out
 }
 .key-trail.has-keys::before{opacity:1}
