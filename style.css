@@ -3,16 +3,17 @@
 .key-trail{
   position:absolute;z-index:4;left:50%;transform:translateX(-50%);
   height:70px;display:flex;align-items:center;pointer-events:none;
-  font:500 min(4vw,24px)/1 'DM Mono',monospace;color:#29231d
+  font:500 min(4vw,24px)/1 'DM Mono',monospace;color:#f5eee4
 }
 .key-trail[data-position="above"]{top:15%;bottom:auto}
 .key-trail[data-position="below"]{top:auto;bottom:14%}
 .key-trail[hidden]{display:none}
 .key-trail::before{
-  content:"";position:absolute;z-index:-1;left:50%;top:50%;width:max(100vw,760px);height:155px;
-  transform:translate(-50%,-50%);border-radius:50%;
-  background:radial-gradient(ellipse at center,#241a12a8 0%,#241a1268 34%,#241a1224 58%,transparent 76%);
-  filter:blur(13px);opacity:0;transition:opacity .35s ease-out
+  content:"";position:absolute;z-index:-1;left:50%;top:50%;width:calc(100% + 30px);height:56px;
+  transform:translate(-50%,-50%);border-radius:999px;
+  background:linear-gradient(180deg,#241a12dc,#241a12c4);
+  box-shadow:0 6px 18px #241a1266;
+  filter:blur(5px);opacity:0;transition:opacity .35s ease-out
 }
 .key-trail.has-keys::before{opacity:1}
 .trail-key{
@@ -20,8 +21,8 @@
   position:relative;z-index:1;white-space:nowrap;transition:opacity .18s ease-out
 }
 .trail-key:last-child{
-  font-size:1.18em;font-weight:700;color:#3b281c;
-  filter:drop-shadow(0 1px 0 #f4d9b6);animation:trail-in .16s ease-out
+  font-size:1.18em;font-weight:700;color:#fff8ee;
+  filter:drop-shadow(0 1px 2px #0008);animation:trail-in .16s ease-out
 }
 .trail-space::before{
   content:"";width:1.15em;height:.34em;border:.12em solid currentColor;
