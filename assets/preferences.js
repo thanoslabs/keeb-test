@@ -7,7 +7,7 @@ const defaults={
 
 function valid(name,value){
   switch(name){
-    case 'layout': return ['ansi','tkl','full'].includes(value);
+    case 'layout': return ['ansi','tkl','full','corne'].includes(value);
     case 'sound': return ['thocky','creamy','clacky','clicky'].includes(value);
     case 'volume': return Number.isInteger(value)&&value>=0&&value<=100;
     case 'glowMode': return value==='random'||value==='fixed';

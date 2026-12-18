@@ -4,8 +4,8 @@ from pathlib import Path
 from mathutils import Vector
 D=Path(__file__).resolve().parent
 final='final' in sys.argv
-name=next((n for n in ['tkl','full'] if n in sys.argv),'ansi')
-units={'ansi':15,'tkl':18.25,'full':22.5}[name]
+name=next((n for n in ['tkl','full','corne'] if n in sys.argv),'ansi')
+units={'corne':16,'ansi':15,'tkl':18.25,'full':22.5}[name]
 extra=(units-15)*19.05
 rise=0 if name=='ansi' else 1.5*19.05
 b.ops.wm.read_factory_settings(use_empty=True)
@@ -61,10 +61,11 @@ def slab(name,w,d,z,h,rad,mat):
     o.modifiers.new('Normals','WEIGHTED_NORMAL')
     o.data.materials.append(mat)
     return o
-slab('Lower housing',292+extra,102+rise,0,5,2,case)
-slab('Seam',291+extra,101+rise,4.8,.65,.2,plate)
-slab('Upper housing',292+extra,102+rise,5.35,3.8,1.35,case)
-slab('Switch plate',287+extra,96+rise,9,0.6,.28,plate)
+if name!='corne':
+    slab('Lower housing',292+extra,102+rise,0,5,2,case)
+    slab('Seam',291+extra,101+rise,4.8,.65,.2,plate)
+    slab('Upper housing',292+extra,102+rise,5.35,3.8,1.35,case)
+    slab('Switch plate',287+extra,96+rise,9,0.6,.28,plate)
 # Rounded perimeter loops with matching samples across the typing surface
 def loop(a,d,r):
     for i in range(4):
@@ -75,27 +76,32 @@ def loop(a,d,r):
         for j in range(1,16):
             u=1-j/8
             yield (sx*a,sy*(d-r)*u) if i%2 else (sx*(a-r)*u,sy*d)
-# Raised bezel around the recessed plate, leaving clearance for switch travel.
-rings=[(146,51,2.8,7.6),(146,51,2.8,13.2),(145.87,50.87,2.67,13.55),
-       (145.55,50.55,2.35,13.7),(143.85,48.85,1.45,13.7),
-       (143.45,48.45,1.05,13.35),(143.45,48.45,1.05,8.95)]
-rim=[]; sides=[]
-for a,d,r,z in rings:
-    base=len(rim)
-    pts=list(loop(a+extra/2,d+rise/2,r))
-    for j,(u,v) in enumerate(pts):
-        rim.append((u,v,z))
-        i=base+j; q=base+(j+1)%len(pts)
-        if base:sides.append((i-len(pts),q-len(pts),q,i))
-mesh('Bezel',rim,sides,case)
+if name!='corne':
+    # Raised bezel around the recessed plate, leaving clearance for switch travel.
+    rings=[(146,51,2.8,7.6),(146,51,2.8,13.2),(145.87,50.87,2.67,13.55),
+           (145.55,50.55,2.35,13.7),(143.85,48.85,1.45,13.7),
+           (143.45,48.45,1.05,13.35),(143.45,48.45,1.05,8.95)]
+    rim=[]; sides=[]
+    for a,d,r,z in rings:
+        base=len(rim)
+        pts=list(loop(a+extra/2,d+rise/2,r))
+        for j,(u,v) in enumerate(pts):
+            rim.append((u,v,z))
+            i=base+j; q=base+(j+1)%len(pts)
+            if base:sides.append((i-len(pts),q-len(pts),q,i))
+    mesh('Bezel',rim,sides,case)
 labels=dict(Backspace='Backspace',ShiftLeft='Shift',ShiftRight='Shift',Enter='Enter',MetaLeft='Super',ContextMenu='Menu',Minus='-')
 rows=json.loads((D/'layout.json').read_text())
 if name!='ansi':
     sys.path.insert(0,str(D))
     sys.dont_write_bytecode=True
-    from extended import extended
-    extended(rows,name=='full')
-assert sum(map(len,rows))==dict(ansi=61,tkl=87,full=104)[name]
+    if name=='corne':
+        from corne import build_corne
+        rows=build_corne(rows,mesh,slab,case,plate)
+    else:
+        from extended import extended
+        extended(rows,name=='full')
+assert sum(map(len,rows))==dict(corne=42,ansi=61,tkl=87,full=104)[name]
 for row,keys in enumerate(rows):
     x=-7.5*19.05
     for k in keys:
@@ -136,7 +142,8 @@ for row,keys in enumerate(rows):
         for i in range(22):
             for j in range(22):
                 faces.append((grid[i,j],grid[i+1,j],grid[i+1,j+1],grid[i,j+1]))
-        o=mesh(code,verts,faces,pbt,(x+w/2-extra/2,(2-k.get("y",row)-tall/2)*19.05-rise/2,13))
+        o=mesh(code,verts,faces,pbt,k.get("center",(x+w/2-extra/2,(2-k.get("y",row)-tall/2)*19.05-rise/2,13)))
+        o.rotation_euler.z=k.get("angle",0)
         o['code']=code
         o['label']=k['label']
         for p in o.data.polygons:p.use_smooth=True
@@ -183,6 +190,7 @@ for row,keys in enumerate(rows):
 if final:
     tree.links.remove(tree.nodes["Principled BSDF"].inputs["Normal"].links[0])
     b.ops.export_scene.gltf(filepath=str(D.parent/'assets'/(name+'.glb')),export_extras=True,export_apply=True)
+    if name=="corne": sys.exit(0)
     tree.links.new(bump.outputs[0],tree.nodes["Principled BSDF"].inputs["Normal"])
 root=b.data.objects.new('Keyboard',None)
 for obj in list(s.objects):

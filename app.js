@@ -1,3 +1,4 @@
+import {corneDisplays} from './assets/corne.js';
 import * as THREE from './vendor/three/three.module.js';
 import { RoomEnvironment } from './vendor/three/addons/environments/RoomEnvironment.js';
 
@@ -73,13 +74,14 @@ function woodTexture(){
 const desk=new THREE.Mesh(new THREE.PlaneGeometry(200,200),new THREE.MeshStandardMaterial({map:woodTexture(),color:'#b69b80',roughness:.64}));desk.position.z=-.26;desk.receiveShadow=true;scene.add(desk);
 // glTF is Y-up in metres. The desk is Z-up with a .68 unit key pitch.
 const layouts={
+  corne:{units:16,count:42,label:"Corne split",displays:corneDisplays},
   ansi:{units:15,count:61,size:60},
   tkl:{units:18.25,count:87,size:80},
   full:{units:22.5,count:104,size:100}
 };
 const picker=document.querySelector('#layout');
 const status=document.querySelector('#layoutStatus');
-let board, current;
+let board, current, displays;
 async function loadBoard(name){
   picker.disabled=true;
   status.textContent='Loading keyboard…';
@@ -102,17 +104,19 @@ async function loadBoard(name){
       obj.userData.rest=obj.position.y;
       keys.set(code,obj);
     });
-    if(keys.size!==config.count)throw Error('Incomplete ANSI keyboard');
+    if(keys.size!==config.count)throw Error('Incomplete keyboard');
+    const screens=config.displays?.(next);
     if(board){
       [...held].forEach(release);
       pointerCode=null;
       scene.remove(board);
       board.traverse(obj=>{
-        if(obj.isMesh){obj.geometry.dispose();obj.material.dispose();}
+        if(obj.isMesh){obj.material.map?.dispose();obj.geometry.dispose();obj.material.dispose();}
       });
       for(const bar of meters.values())bar.remove();
       meters.clear();
     }
+    displays=screens;
     board=next;
     scene.add(board);
     board.updateMatrixWorld(true);
@@ -121,7 +125,8 @@ async function loadBoard(name){
     hitTargets.splice(0,hitTargets.length,...keys.values());
     current=name;
     picker.value=name;
-    status.textContent=config.size+'% ANSI · '+config.count+' keys';
+    status.textContent=(config.label||config.size+'% ANSI')+' · '+config.count+' keys';
+    contact.visible=name!=='corne';
     contact.scale.set(config.units/15,name==='ansi'?1:1.28,1);
     hands?.align();
     resize();
@@ -172,7 +177,7 @@ function resize(){
   const top=room.getBoundingClientRect().top-sceneRoot.getBoundingClientRect().top;
   camera.setViewOffset(w,h,0,(compact?h*.105:0)-top,w,canvasHeight);
   camera.fov=aspect<.75 ? 30 : 14;
-  const width=Math.max(12.95*layouts[current].units/15, (current==="ansi"?6.2:7.8)*aspect*(compact?1.27:1));
+  const width=Math.max(12.95*layouts[current].units/15, (layouts[current].units<=16?6.2:7.8)*aspect*(compact?1.27:1));
   const distance=width/(2*Math.tan(THREE.MathUtils.degToRad(camera.fov/2))*aspect);
   camera.position.set(0,-distance*.68,distance*.7332);
   camera.lookAt(0,0,0);
@@ -264,6 +269,7 @@ function press(code){
   const key=meshesByCode.get(code);
   if(!key||held.has(code))return;
   held.add(code);
+  displays?.press(code);
   // Give the matching HID packet one frame to arrive before digital fallback.
   key.userData.downAt=performance.now();
   if(!travel.connected||pointerCode===code)key.position.y=key.userData.rest-.0028;
@@ -310,7 +316,7 @@ document.querySelectorAll('.sound-option').forEach(button=>button.addEventListen
     player.play(profile);
     player.play(profile,true,'',0,.095);
   })}));
-document.querySelector('#volume').addEventListener('input',e=>{volume=Number(e.target.value)/100;player?.volume(volume);document.querySelector('#volumeValue').value=`${e.target.value}%`});document.querySelector('#clearFeed').addEventListener('click',()=>{trail.replaceChildren();trail.classList.remove('has-keys')});
+document.querySelector('#volume').addEventListener('input',e=>{volume=Number(e.target.value)/100;player?.volume(volume);document.querySelector('#volumeValue').value=`${e.target.value}%`});document.querySelector('#clearFeed').addEventListener('click',()=>{displays?.reset();trail.replaceChildren();trail.classList.remove('has-keys')});
 // Project onto the right edge of each moving cap, leaving the legend clear.
 const meterLayer=document.querySelector('#travelMeters');
 const meters=new Map();
@@ -353,6 +359,7 @@ function frame(){
   requestAnimationFrame(frame);
   timer.update();
   const dt=Math.min(timer.getDelta(),.05);
+  displays?.update(performance.now());
   hands?.update(dt);
 
   for(const key of hitTargets){
