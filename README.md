@@ -1,6 +1,6 @@
 # Keebs
 
-Test your keys. Find your sound.
+A fun, cozy keyboard testing playground.
 
 Try different keyboard layouts and switch sounds in your browser. Type on your own keyboard or click the 3D keys to see each press light up.
 
