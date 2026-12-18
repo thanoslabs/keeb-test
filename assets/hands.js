@@ -75,10 +75,21 @@ export async function createHands(scene,keys){
     });
     hands.push({palm,origin,fingers,pose,shift:new V()});
   }
+  let split;
+  const thumbSides=new Map([
+    ['Space',0],['MetaLeft',0],['AltLeft',0],
+    ['Enter',1],['AltRight',1],['ControlRight',1]
+  ]);
+  function fingerFor(code){
+    if(split && thumbSides.has(code))return hands[thumbSides.get(code)].fingers[4];
+    return byCode.get(code);
+  }
   function align(){
+    split=!keys.has("Digit1");
     const home=keys.get('KeyA').getWorldPosition(new V());
     for(const {palm,origin,fingers,pose,shift} of hands){
       origin.set(home.x+5.25*.68+palm.scale.x*2.23,home.y-2.33,.99);
+      if(split)origin.set(palm.scale.x*3.1,-2.15,.99);
       palm.position.copy(origin);
       shift.setScalar(0);
       for(const f of fingers){
@@ -94,18 +105,18 @@ export async function createHands(scene,keys){
     align,
     press(code) {
       if(!group.visible)return;
-      const finger=byCode.get(code);
+      const finger=fingerFor(code);
       if(!finger)return;
       const target=keys.get(code).getWorldPosition(new V());
       // Land the finger pad on the depressed cap, accounting for each row.
       const surface = keys.get(code).geometry;
       if(!surface.boundingBox)surface.computeBoundingBox();
       target.z += (surface.boundingBox.max.y-.0034)*.68/.01905 + .19;
-      if(code==='Space')target.x+=.79+.625*.68;
+      if(!split && code==='Space')target.x+=.79+.625*.68;
       finger.targets.set(code,{target,until:Infinity,start:performance.now()});
     },
     release(code) {
-      const entry=byCode.get(code)?.targets.get(code);
+      const entry=fingerFor(code)?.targets.get(code);
       if(entry)entry.until=entry.start+125;
     },
     update(dt){

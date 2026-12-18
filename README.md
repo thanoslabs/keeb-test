@@ -25,6 +25,10 @@ See [the project roadmap](docs/roadmap.md) for upcoming keyboard presets, custom
 
 Choose a layout in Settings. The 60% layout is the default. The browser loads only the selected board and remembers the choice on this device.
 
+The 42-key Corne split uses a QWERTY base layer with Space on the left thumb and Enter on the right. Its left display estimates WPM from the last six seconds of letters, punctuation and spaces, counting five characters per word. The right display shows activity in half-second intervals. Clear key trail resets both displays.
+
+Regenerate [the Corne model](assets/corne.glb) from [its layout](model/corne.py) with `blender -b --factory-startup -P model/build.py -- corne final`.
+
 | ANSI layout | Keys | Blender | Web model | Render |
 | --- | ---: | --- | --- | --- |
 | 60% compact | 61 | [Source](model/ansi.blend) | [GLB](assets/ansi.glb) | [Preview](model/preview.png) |
