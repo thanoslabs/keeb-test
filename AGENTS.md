@@ -2,7 +2,7 @@
 
 ## Purpose
 
-`keeb.test` is a browser based keyboard tester and sound playground. The current version focuses on a 61 key ANSI 60% layout, pointer and physical keyboard input, procedural switch sounds, session only key history and RGB style flashes.
+`Keebs` is a browser based keyboard tester and sound playground. The current version focuses on a 61 key ANSI 60% layout, pointer and physical keyboard input, procedural switch sounds, session only key history and RGB style flashes.
 
 ## Stack
 
