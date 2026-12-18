@@ -2,7 +2,7 @@
 const key='keeb-test.preferences.v1';
 const defaults={
   layout:'ansi',sound:'thocky',volume:65,rgbToggle:true,glowMode:'random',glowColor:'#ff7948',
-  handsToggle:true,analogToggle:false,travelToggle:false
+  handsToggle:true,analogToggle:false,travelToggle:false,trailPosition:'above'
 };
 
 function valid(name,value){
@@ -12,6 +12,7 @@ function valid(name,value){
     case 'volume': return Number.isInteger(value)&&value>=0&&value<=100;
     case 'glowMode': return value==='random'||value==='fixed';
     case 'glowColor': return typeof value==='string'&&/^#[0-9a-f]{6}$/i.test(value);
+    case 'trailPosition': return ['above','below','off'].includes(value);
     default: return typeof defaults[name]==='boolean'&&typeof value==='boolean';
   }
 }
