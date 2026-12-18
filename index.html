@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#b78c5e">
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
-  <meta name="description" content="A small, tactile keyboard tester on a sunlit wooden desk.">
-  <title>keeb.test — a place to press</title>
+  <meta name="description" content="A fun, cozy keyboard testing playground. Try different keyboard layouts and switch sounds in your browser.">
+  <title>Keebs — A fun, cozy keyboard testing playground</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -76,7 +76,7 @@
       if (!status) return;
       status.setAttribute('role', 'alert');
       status.textContent = `Three.js startup failed: ${error?.stack || error?.message || error}`;
-      console.error('keeb.test scene startup failed', error);
+      console.error('Keebs scene startup failed', error);
     });
   </script>
 </body>

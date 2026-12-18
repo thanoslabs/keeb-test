@@ -32,7 +32,7 @@ jobs:
       pages: write
       id-token: write
     steps:
-      - name: Check out keeb.test
+      - name: Check out Keebs
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
 
       - name: Check out nebula-md at a pinned revision
@@ -61,7 +61,7 @@ jobs:
           cp -R ../docs/. vault/
           NEBULA_INPUT=vault \
           NEBULA_OUTPUT=output/docs \
-          NEBULA_SITE_NAME="keeb.test Docs" \
+          NEBULA_SITE_NAME="Keebs Docs" \
           NEBULA_SITE_THEME=dark \
           NEBULA_GRAPH_MODE=2d \
           NEBULA_CLEAN_URLS=true \

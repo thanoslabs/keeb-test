@@ -1,6 +1,8 @@
-# keeb.test
+# Keebs
 
-A little keyboard tester for a little desk. Press a key on a graphite keyboard or type on your own keyboard; hear a recorded switch sound and watch the last few keys trail away.
+A fun, cozy keyboard testing playground.
+
+Try different keyboard layouts and switch sounds in your browser. Type on your own keyboard or click the 3D keys to see each press light up.
 
 **Live app:** [thanoslabs.github.io/keeb-test](https://thanoslabs.github.io/keeb-test/) (once the Pages deploy completes). Project docs live under [`/docs`](https://thanoslabs.github.io/keeb-test/docs/).
 

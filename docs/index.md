@@ -1,7 +1,9 @@
 ---
-title: keeb.test
+title: Keebs
 ---
 
-# keeb.test
+# Keebs
 
-A browser based keyboard playground. Try the [[roadmap|project roadmap]] for the planned keyboard, sound and hardware features.
+A fun, cozy keyboard testing playground.
+
+See the [[roadmap|project roadmap]] for the planned keyboard, sound and hardware features.
