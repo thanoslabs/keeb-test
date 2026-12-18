@@ -7,6 +7,7 @@ on:
       - "app.js"
       - "index.html"
       - "style.css"
+      - "favicon.svg"
       - "assets/**"
       - "vendor/**"
       - "docs/**"
@@ -65,7 +66,7 @@ jobs:
           NEBULA_GRAPH_MODE=2d \
           NEBULA_CLEAN_URLS=true \
           ./src/nebula
-          cp ../index.html ../style.css ../app.js output/
+          cp ../index.html ../style.css ../app.js ../favicon.svg output/
           cp -R ../assets output/assets
           cp -R ../vendor output/vendor
 

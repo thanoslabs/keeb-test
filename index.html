@@ -40,6 +40,13 @@
         <button class="sound-option" data-sound="creamy" type="button"><span class="sound-dot"></span><span><b>Creamy</b><small>Rounded, smooth press</small></span></button>
       </fieldset>
       <label class="setting-row"><span>Volume</span><input id="volume" type="range" min="0" max="100" value="65"><output id="volumeValue">65%</output></label>
+      <label class="setting-row"><span>Key trail</span>
+        <select id="trailPosition">
+          <option value="above">Above keyboard</option>
+          <option value="below">Below keyboard</option>
+          <option value="off">Off</option>
+        </select>
+      </label>
       <label class="setting-row"><span>RGB glow</span><input id="rgbToggle" class="switch" type="checkbox" checked></label>
       <div class="setting-row" id="glowOptions">
         <label for="glowMode">Glow colour</label>

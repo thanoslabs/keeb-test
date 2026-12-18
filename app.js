@@ -10,7 +10,7 @@ import {initTravel} from './assets/travel.js';
 import {preferences,remember} from './assets/preferences.js';
 
 const settings=document.querySelector('#settingsPanel');
-for(const id of ['volume','glowMode','glowColor','handsToggle','travelToggle','rgbToggle']){
+for(const id of ['volume','glowMode','glowColor','handsToggle','travelToggle','rgbToggle','trailPosition']){
   const control=document.getElementById(id);
   if(control.type==='checkbox')control.checked=preferences[id];
   else control.value=preferences[id];
@@ -227,6 +227,16 @@ async function updateHands(){
 handsToggle.addEventListener('change',updateHands);
 if(handsToggle.checked)updateHands();
 const trail=document.querySelector('#keyTrail');
+const trailPosition=document.querySelector('#trailPosition');
+function setTrailPosition(position){
+  trail.dataset.position=position;
+  trail.hidden=position==='off';
+}
+setTrailPosition(preferences.trailPosition);
+trailPosition.addEventListener('change',()=>{
+  setTrailPosition(trailPosition.value);
+  remember('trailPosition',trailPosition.value);
+});
 const trailSymbols={
   ArrowLeft:'←',ArrowUp:'↑',ArrowDown:'↓',ArrowRight:'→',Tab:'⇥',CapsLock:'⇪',
   ControlLeft:'⌃',ControlRight:'⌃',MetaRight:'⌘',NumpadEnter:'↵',
@@ -244,6 +254,7 @@ function showKey({code,label}){
   }
   if(trail.childElementCount===9)trail.firstElementChild.remove();
   trail.append(cell);
+  trail.classList.add('has-keys');
   let age=0;
   for(let key=cell;key;key=key.previousElementSibling){
     key.style.opacity=String(Math.pow(.8,age++));
@@ -299,7 +310,7 @@ document.querySelectorAll('.sound-option').forEach(button=>button.addEventListen
     player.play(profile);
     player.play(profile,true,'',0,.095);
   })}));
-document.querySelector('#volume').addEventListener('input',e=>{volume=Number(e.target.value)/100;player?.volume(volume);document.querySelector('#volumeValue').value=`${e.target.value}%`});document.querySelector('#clearFeed').addEventListener('click',()=>{trail.replaceChildren()});
+document.querySelector('#volume').addEventListener('input',e=>{volume=Number(e.target.value)/100;player?.volume(volume);document.querySelector('#volumeValue').value=`${e.target.value}%`});document.querySelector('#clearFeed').addEventListener('click',()=>{trail.replaceChildren();trail.classList.remove('has-keys')});
 // Project onto the right edge of each moving cap, leaving the legend clear.
 const meterLayer=document.querySelector('#travelMeters');
 const meters=new Map();
