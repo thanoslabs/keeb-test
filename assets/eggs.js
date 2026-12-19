@@ -33,6 +33,7 @@ export function lighting(scene,sky,key,fill,lamp,desk){
   ]);
   let override=null, next=0, target, mix;
   return {
+    get period(){return target ? 'night' : 'day';},
     set(value){override=value;next=0;},
     update(now,dt){
       if(now>=next){
