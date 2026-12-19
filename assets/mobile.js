@@ -15,7 +15,7 @@ function keyFor(char,keys){
   return punctuation[char];
 }
 
-export function initMobile({press,release,held,meshesByCode,activateAudio,resize}){
+export function initMobile({press,release,held,meshesByCode,activateAudio,resize,interrupt}){
   const input=document.querySelector('#mobileInput');
   const button=document.querySelector('#mobileType');
   const room=document.querySelector('.room');
@@ -26,7 +26,7 @@ export function initMobile({press,release,held,meshesByCode,activateAudio,resize
   input.hidden=button.hidden=false;
   const timers=new Map();
   function tap(code){
-    if(!code||!meshesByCode.has(code))return;
+    if(!code||!meshesByCode.has(code))return interrupt();
     if(timers.has(code)){
       clearTimeout(timers.get(code));
       release(code);

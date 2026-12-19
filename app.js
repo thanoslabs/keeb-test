@@ -1,3 +1,4 @@
+import {commands,lighting,heartWave} from './assets/eggs.js';
 import {corneDisplays} from './assets/corne.js';
 import * as THREE from './vendor/three/three.module.js';
 import { RoomEnvironment } from './vendor/three/addons/environments/RoomEnvironment.js';
@@ -36,7 +37,8 @@ const room=sceneRoot.closest('.room');
 const scene=new THREE.Scene(); scene.background=new THREE.Color('#c7a277');
 const camera=new THREE.PerspectiveCamera(36,1,.1,100);camera.up.set(0,0,1);
 const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.domElement.setAttribute('aria-hidden','true');sceneRoot.append(renderer.domElement);
-scene.add(new THREE.HemisphereLight('#fff4df','#45372b',.74));
+const sky=new THREE.HemisphereLight('#fff4df','#45372b',.74);
+scene.add(sky);
 const pmremGenerator=new THREE.PMREMGenerator(renderer);
 const roomEnvironment=new RoomEnvironment();
 const environmentTarget=pmremGenerator.fromScene(roomEnvironment,.04);
@@ -49,6 +51,38 @@ const fill=new THREE.DirectionalLight('#c8d6e8',0.78);fill.position.set(5,2,6);s
 const lamp = new THREE.PointLight('#ffbd7b', 61, 14, 2);
 lamp.position.set(-6.4, 2.5, 3.4);
 scene.add(lamp);
+const notice=document.createElement('div');
+notice.className='egg-notice';
+notice.setAttribute('role','status');
+notice.hidden=true;
+room.append(notice);
+let hearts, noticeTimer;
+const eggs=commands(action=>{
+  displays?.effect(action);
+  if(action==='on'||action==='off'){
+    notice.textContent=action==='on'?'✦ Easter eggs on':'Easter eggs off';
+    notice.hidden=false;
+    clearTimeout(noticeTimer);
+    noticeTimer=setTimeout(()=>notice.hidden=true,1600);
+  }
+  switch(action){
+    case 'off':
+      lights.set(null);
+      hearts?.stop();
+      hands?.cancelSlam();
+      break;
+    case 'love':
+      hearts??=heartWave(scene);
+      hearts.launch(meshesByCode);
+      break;
+    case 'rage':
+      if(hands)hands.slam();
+      else updateHands().then(()=>{if(eggs.enabled)hands?.slam();});
+      break;
+    case 'night': lights.set(true);break;
+    case 'day': lights.set(false);break;
+  }
+});
 
 function woodTexture(){
  const c=document.createElement('canvas');c.width=2048;c.height=1024;
@@ -72,6 +106,7 @@ function woodTexture(){
  const tex=new THREE.CanvasTexture(c);tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.repeat.set(10,9);tex.offset.set(.5,.5);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=renderer.capabilities.getMaxAnisotropy();return tex;
 }
 const desk=new THREE.Mesh(new THREE.PlaneGeometry(200,200),new THREE.MeshStandardMaterial({map:woodTexture(),color:'#b69b80',roughness:.64}));desk.position.z=-.26;desk.receiveShadow=true;scene.add(desk);
+const lights=lighting(scene,sky,keyLight,fill,lamp,desk);
 // glTF is Y-up in metres. The desk is Z-up with a .68 unit key pitch.
 const layouts={
   corne:{units:16,count:42,label:"Corne split",displays:corneDisplays},
@@ -117,6 +152,8 @@ async function loadBoard(name){
       meters.clear();
     }
     displays=screens;
+    eggs.reset();
+    if(eggs.enabled)displays?.effect('on');
     board=next;
     scene.add(board);
     board.updateMatrixWorld(true);
@@ -265,11 +302,12 @@ function showKey({code,label}){
     key.style.opacity=String(Math.pow(.8,age++));
   }
 }
-function press(code){
+function press(code,typedCode=code){
   const key=meshesByCode.get(code);
   if(!key||held.has(code))return;
   held.add(code);
   displays?.press(code);
+  eggs.press(typedCode);
   // Give the matching HID packet one frame to arrive before digital fallback.
   key.userData.downAt=performance.now();
   if(!travel.connected||pointerCode===code)key.position.y=key.userData.rest-.0028;
@@ -290,14 +328,27 @@ function release(code){
   if(voice&&volume>0)player.play(voice.profile,true,code,voice.pan);
   voices.delete(code);
 }
-const mobileInput=initMobile({press,release,held,meshesByCode,activateAudio,resize});
+const mobileInput=initMobile({press,release,held,meshesByCode,activateAudio,resize,interrupt:eggs.reset});
 document.addEventListener('keydown',e=>{
   // Virtual keyboards may send both key events and editable text. Use the
   // committed edit for text, including IME input, and keep shortcuts native.
   if(e.target===mobileInput && (e.isComposing||e.keyCode===229||e.key.length===1||
       ['Enter','Backspace','Delete','Escape','Tab'].includes(e.key)))return;
-  if((panel.contains(e.target)&&panel.classList.contains("open"))||e.repeat||((e.metaKey||e.ctrlKey||e.altKey)&&!(/^(Meta|Control|Alt)/.test(e.code))))return;if(meshesByCode.has(e.code)){e.preventDefault();press(e.code)}});
-document.addEventListener('keyup',e=>release(e.code));window.addEventListener('blur',()=>[...held].forEach(release));
+  if(e.repeat)return;
+  if((panel.contains(e.target)&&panel.classList.contains('open'))||
+      ((e.metaKey||e.ctrlKey||e.altKey)&&!(/^(Meta|Control|Alt)/.test(e.code)))){
+    eggs.reset();
+    return;
+  }
+  if(!meshesByCode.has(e.code)){
+    eggs.reset();
+    return;
+  }
+  e.preventDefault();
+  const typed=e.key?.length===1 ? 'Key'+e.key.toUpperCase() : e.code;
+  press(e.code,typed);
+});
+document.addEventListener('keyup',e=>release(e.code));window.addEventListener('blur',()=>{eggs.reset();[...held].forEach(release);});
 let pointerCode=null;
 renderer.domElement.addEventListener('lostpointercapture',()=>{
   if(pointerCode)release(pointerCode);
@@ -316,7 +367,7 @@ document.querySelectorAll('.sound-option').forEach(button=>button.addEventListen
     player.play(profile);
     player.play(profile,true,'',0,.095);
   })}));
-document.querySelector('#volume').addEventListener('input',e=>{volume=Number(e.target.value)/100;player?.volume(volume);document.querySelector('#volumeValue').value=`${e.target.value}%`});document.querySelector('#clearFeed').addEventListener('click',()=>{displays?.reset();trail.replaceChildren();trail.classList.remove('has-keys')});
+document.querySelector('#volume').addEventListener('input',e=>{volume=Number(e.target.value)/100;player?.volume(volume);document.querySelector('#volumeValue').value=`${e.target.value}%`});document.querySelector('#clearFeed').addEventListener('click',()=>{eggs.reset();displays?.reset();trail.replaceChildren();trail.classList.remove('has-keys')});
 // Project onto the right edge of each moving cap, leaving the legend clear.
 const meterLayer=document.querySelector('#travelMeters');
 const meters=new Map();
@@ -359,8 +410,11 @@ function frame(){
   requestAnimationFrame(frame);
   timer.update();
   const dt=Math.min(timer.getDelta(),.05);
-  displays?.update(performance.now());
-  hands?.update(dt);
+  const now=performance.now();
+  lights.update(now,dt);
+  hearts?.update(now);
+  displays?.update(now);
+  const impact=hands?.update(dt) || 0;
 
   for(const key of hitTargets){
     const down=held.has(key.userData.code);
@@ -369,7 +423,8 @@ function frame(){
     const measured=pointerCode===key.userData.code ? undefined : travel.depth(key.userData.code);
     const waiting=down && travel.connected && performance.now()-key.userData.downAt<18 && !pointerCode;
     const digital=down && !waiting ? .0028 : 0;
-    const target=key.userData.rest-(measured===undefined ? digital : measured*.0033);
+    const slam=impact && /^(Key[ASDFGHJKLZXCVBNM]|Semicolon|Comma|Period)$/.test(key.userData.code);
+    const target=key.userData.rest-Math.max(slam ? impact*.0033 : 0,measured===undefined ? digital : measured*.0033);
     key.position.y=THREE.MathUtils.damp(key.position.y,target,measured===undefined?19:95,dt);
   }
   renderer.render(scene,camera);
