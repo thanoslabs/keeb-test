@@ -413,7 +413,7 @@ function frame(){
   const now=performance.now();
   lights.update(now,dt);
   hearts?.update(now);
-  displays?.update(now);
+  displays?.update(now,lights.period);
   const impact=hands?.update(dt) || 0;
 
   for(const key of hitTargets){

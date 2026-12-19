@@ -25,6 +25,7 @@ function screen(board,name){
 export function corneDisplays(board){
   const speed=screen(board,'Speed'), graph=screen(board,'Graph');
   const times=[];
+  let icon, iconStart;
   let next=0, enabled=false, word, started;
 
   return {
@@ -41,15 +42,18 @@ export function corneDisplays(board){
       }
     },
     reset(){times.length=0;next=0;},
-    update(now){
+    update(now,period){
+      if(icon!==period){
+        iconStart=icon ? now : -Infinity;
+        icon=period;
+        next=0;
+      }
       if(now<next)return;
       while(times.length && now-times[0]>=6000)times.shift();
-      next=enabled || times.length ? now+100 : Infinity;
+      next=enabled || times.length || now-iconStart<700 ? now+100 : Infinity;
       // Six seconds at five characters per word gives two WPM per press.
       speed(g=>{
-        if(enabled && (word==='day'||word==='night') && now-started<3200){
-          skyIcon(g,word,now-started);
-        }
+        skyIcon(g,icon,now-iconStart);
         g.font='bold 98px monospace';
         g.fillText(String(times.length*2),72,182,138);
         g.fillRect(12,211,120,5);
@@ -101,8 +105,7 @@ function skyIcon(g,word,elapsed){
   g.scale(10,10);
   g.fillStyle=word==='night'?'#d7e6ff':'#ffcf51';
   const rise=T.MathUtils.smoothstep(elapsed,0,700);
-  const exit=T.MathUtils.smoothstep(elapsed,2600,3200);
-  pixels(g,sprites[word],2.7,Math.round(11-10*rise-11*exit));
+  pixels(g,sprites[word],2.7,Math.round(11-10*rise));
   g.restore();
 }
 
