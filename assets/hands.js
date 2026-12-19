@@ -10,6 +10,8 @@ function bind(mesh){
   const {roots,tips}=mesh.userData;
   const position=mesh.geometry.attributes.position;
   const rest=position.clone();
+  const closed=position.clone();
+  let wasCurled=false;
   const fingers=Array.from({length:5},(_,i)=>{
     const root=new V().fromArray(roots,3*i);
     const tip=new V().fromArray(tips,3*i);
@@ -28,9 +30,28 @@ function bind(mesh){
       }
     }
     if(weight>0)owner.vertices.push([i,weight]);
+
+    // Bend each finger around the knuckle, retaining its thickness along the arc.
+    const local=point.clone().sub(owner.root);
+    if(owner===fingers[4]){
+      const tuck=T.MathUtils.smoothstep(-local.x,0,1);
+      closed.setXYZ(i,point.x+.53*tuck,point.y+.68*tuck,point.z-.44*tuck);
+    }else if(local.y>0){
+      const r=.42, angle=Math.min(3.35,local.y/r);
+      const radius=r+local.z;
+      const across=local.x-owner.axis.x*local.y/owner.axis.y;
+      closed.setXYZ(i,owner.root.x+across,owner.root.y+radius*Math.sin(angle),
+        owner.root.z+radius*Math.cos(angle)-r);
+    }
   }
-  return {fingers,pose(){
-    for(const f of fingers){
+  return {fingers,pose(curl=0){
+    if(curl || wasCurled){
+      for(let i=0;i<position.array.length;i++){
+        position.array[i]=T.MathUtils.lerp(rest.array[i],closed.array[i],curl);
+      }
+      wasCurled=curl>0;
+    }
+    if(!curl)for(const f of fingers){
       for(const [i,w] of f.vertices){
         position.setXYZ(i,rest.getX(i)+w*f.offset.x,rest.getY(i)+w*f.offset.y,rest.getZ(i)+w*f.offset.z);
       }
@@ -75,7 +96,18 @@ export async function createHands(scene,keys){
     });
     hands.push({palm,origin,fingers,pose,shift:new V()});
   }
-  let split;
+  let split, visible=true, slamStart=-Infinity;
+  function finishSlam(){
+    slamStart=-Infinity;
+    group.visible=visible;
+    for(const {palm,origin,pose,shift,fingers} of hands){
+      palm.rotation.x=0;
+      palm.position.copy(origin);
+      shift.setScalar(0);
+      for(const f of fingers)f.offset.setScalar(0);
+      pose();
+    }
+  }
   const thumbSides=new Map([
     ['Space',0],['MetaLeft',0],['AltLeft',0],
     ['Enter',1],['AltRight',1],['ControlRight',1]
@@ -85,6 +117,7 @@ export async function createHands(scene,keys){
     return byCode.get(code);
   }
   function align(){
+    if(Number.isFinite(slamStart))finishSlam();
     split=!keys.has("Digit1");
     const home=keys.get('KeyA').getWorldPosition(new V());
     for(const {palm,origin,fingers,pose,shift} of hands){
@@ -103,6 +136,11 @@ export async function createHands(scene,keys){
   align();
   return {
     align,
+    slam(){
+      group.visible=true;
+      slamStart=performance.now();
+    },
+    cancelSlam(){if(Number.isFinite(slamStart))finishSlam();},
     press(code) {
       if(!group.visible)return;
       const finger=fingerFor(code);
@@ -122,6 +160,24 @@ export async function createHands(scene,keys){
     update(dt){
       if(!group.visible)return;
       const now=performance.now();
+      if(Number.isFinite(slamStart)){
+        const t=(now-slamStart)/1000;
+        if(t>=1.15)finishSlam();
+        else{
+          const smooth=T.MathUtils.smoothstep;
+          const curl=smooth(t,0,.32)*(1-smooth(t,.74,1.15));
+          const lift=smooth(t,0,.36)*(1-smooth(t,.36,.5));
+          const bounce=Math.max(0,Math.sin(Math.PI*(t-.5)/.22))*(t>.5 && t<.72);
+          for(const {palm,origin,pose} of hands){
+            palm.position.copy(origin);
+            palm.position.y+=curl*1.59;
+            palm.position.z+=curl*.46+lift*1.42+bounce*.32;
+            palm.rotation.x=.22*lift;
+            pose(curl);
+          }
+          return 1-smooth(Math.abs(t-.5),.025,.115);
+        }
+      }
       for(const {palm,origin,fingers,pose,shift} of hands){
         const move=new V();
         let active=0;
@@ -151,8 +207,9 @@ export async function createHands(scene,keys){
       }
     },
     set visible(value){
-      group.visible=value;
-      if(!value)for(const f of byCode.values())f.targets.clear();
+      visible=value;
+      group.visible=value || Number.isFinite(slamStart);
+      if(!value)for(const hand of hands)for(const f of hand.fingers)f.targets.clear();
     }
   };
 }

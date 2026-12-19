@@ -64,3 +64,18 @@
 .mobile-compact #settingsButton{width:36px}
 /* Keep the WebGL desk and its projected indicators on the layout viewport. */
 .mobile-room #scene,.mobile-room #travelMeters{position:fixed;inset:0}
+
+.egg-notice {
+  position:absolute;
+  top:1rem;
+  left:50%;
+  transform:translateX(-50%);
+  padding:.5rem 1rem;
+  border-radius:2rem;
+  background:#211d27e6;
+  color:#ffe7be;
+  font-size:.875rem;
+  pointer-events:none;
+  z-index:5;
+  white-space:nowrap;
+}
